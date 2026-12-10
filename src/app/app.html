@@ -1,3 +1,4 @@
+<div class="plants" aria-hidden="true"><svg class="plant fern" viewBox="0 0 200 260"><path class="stem" d="M100 258 C 97 190, 104 120, 99 22"/><ellipse cx="64" cy="228" rx="36" ry="9" transform="rotate(-28 100 228)"/><ellipse cx="136" cy="222" rx="36" ry="9" transform="rotate(28 100 222)"/><ellipse cx="67" cy="203" rx="33" ry="8.5" transform="rotate(-28 100 203)"/><ellipse cx="133" cy="197" rx="33" ry="8.5" transform="rotate(28 100 197)"/><ellipse cx="70" cy="178" rx="30" ry="8" transform="rotate(-28 100 178)"/><ellipse cx="130" cy="172" rx="30" ry="8" transform="rotate(28 100 172)"/><ellipse cx="73" cy="153" rx="27" ry="7.5" transform="rotate(-28 100 153)"/><ellipse cx="127" cy="147" rx="27" ry="7.5" transform="rotate(28 100 147)"/><ellipse cx="77" cy="128" rx="23" ry="7" transform="rotate(-28 100 128)"/><ellipse cx="123" cy="122" rx="23" ry="7" transform="rotate(28 100 122)"/><ellipse cx="81" cy="103" rx="19" ry="6" transform="rotate(-28 100 103)"/><ellipse cx="119" cy="97" rx="19" ry="6" transform="rotate(28 100 97)"/><ellipse cx="85" cy="80" rx="15" ry="5" transform="rotate(-28 100 80)"/><ellipse cx="115" cy="74" rx="15" ry="5" transform="rotate(28 100 74)"/><ellipse cx="89" cy="58" rx="11" ry="4.2" transform="rotate(-28 100 58)"/><ellipse cx="111" cy="52" rx="11" ry="4.2" transform="rotate(28 100 52)"/><ellipse cx="92" cy="38" rx="8" ry="3.5" transform="rotate(-28 100 38)"/><ellipse cx="108" cy="32" rx="8" ry="3.5" transform="rotate(28 100 32)"/></svg><svg class="plant leaf" viewBox="0 0 220 220"><path d="M12 208 C 6 110, 96 22, 208 12 C 200 112, 118 200, 12 208 Z"/><path class="vein" d="M12 208 L 200 20 M60 160 L40 110 M60 160 L110 168 M100 120 L84 66 M100 120 L152 128 M140 80 L130 36 M140 80 L182 86"/></svg></div>
 <header class="top wrap">
   <div class="brand"><span class="logo" aria-hidden="true"></span> Trace</div>
   <div class="top-right">
@@ -30,35 +31,39 @@
 
   @if (data(); as d) {
     <section class="toolbar">
-      <div>
+      <div class="who">
         <h2>{{ title() }}</h2>
         @if (d.createdAt) { <p class="muted since">{{ t('since', { date: fmt(d.createdAt, 'date') }) }}</p> }
       </div>
       <div class="toolbar-actions">
-        <button class="ghost small" (click)="setAll(true)">{{ t('openAll') }}</button>
-        <button class="ghost small" (click)="setAll(false)">{{ t('closeAll') }}</button>
+        <button class="cy small" (click)="setAll(true)">{{ t('openAll') }}</button>
+        <button class="cy small" (click)="setAll(false)">{{ t('closeAll') }}</button>
       </div>
     </section>
 
     @if (!commits().length) { <p class="card muted">{{ t('emptyResult') }}</p> }
 
-    <section class="stats">
-      <div class="card stat"><b>{{ d.total === null ? '—' : num(d.total) }}</b><span class="muted">{{ t('statTotal') }}</span></div>
-      <div class="card stat"><b>{{ inPeriod().length }}</b><span class="muted">{{ t('statLoaded') }}</span></div>
-      <div class="card stat"><b>{{ people().length }}</b><span class="muted">{{ t('statPeople') }}</span></div>
-      <div class="card stat"><b class="ellipsis" [title]="topStack()">{{ topStack() }}</b><span class="muted">{{ t('statTop') }}</span></div>
+    <section class="kpis">
+      <div class="kpi"><b>{{ d.total === null ? '—' : num(d.total) }}</b><span>{{ t('statTotal') }}</span></div>
+      <div class="kpi"><b>{{ inPeriod().length }}</b><span>{{ t('statLoaded') }}</span></div>
+      <div class="kpi"><b>{{ people().length }}</b><span>{{ t('statPeople') }}</span></div>
+      <div class="kpi"><b class="ellipsis" [title]="topStack()">{{ topStack() }}</b><span>{{ t('statTop') }}</span></div>
     </section>
 
-    <section class="grid">
-      <details class="card sec wide" open>
-        <summary><h3>{{ t('secHistory', { year: years()[0]?.label?.slice(0, 4) ?? '' }) }}</h3></summary>
+    <section class="dash">
+      <details class="card sec span-2" open>
+        <summary><h3 class="lbl">{{ t('secHistory', { year: years()[0]?.label?.slice(0, 4) ?? '' }) }}</h3><span class="hatch"></span><span class="info" tabindex="0" [attr.aria-label]="t('historyNote')" (click)="$event.preventDefault()">i<span class="tip" role="tooltip">{{ t('historyNote') }}</span></span><span class="tg" aria-hidden="true"></span></summary>
         <app-timeline [points]="years()" [caption]="yearCaption()" [aria]="t('secHistory', { year: years()[0]?.label?.slice(0, 4) ?? '' })" />
-        <p class="muted note">{{ t('historyNote') }}</p>
       </details>
 
-      <details class="card sec wide" open>
-        <summary><h3>{{ t('secRecent') }}</h3></summary>
-        <div class="seg" role="group" [attr.aria-label]="t('period')">
+      <details class="card sec" open>
+        <summary><h3 class="lbl">{{ t('secStacks') }}</h3><span class="hatch"></span><span class="info" tabindex="0" [attr.aria-label]="d.bytes ? t('stacksRepo') : t('stacksUser')" (click)="$event.preventDefault()">i<span class="tip" role="tooltip">{{ d.bytes ? t('stacksRepo') : t('stacksUser') }}</span></span><span class="tg" aria-hidden="true"></span></summary>
+        <app-donut [items]="stackSlices()" [center]="d.bytes ? '' : num(stackTotal())" [unit]="d.bytes ? '' : t('unitCommits')" [notes]="stackNotes()" />
+      </details>
+
+      <details class="card sec span-2" open>
+        <summary><h3 class="lbl">{{ t('secRecent') }}</h3><span class="hatch"></span><span class="tg" aria-hidden="true"></span></summary>
+        <div class="seg small" role="group" [attr.aria-label]="t('period')">
           @for (p of periods; track p) {
             <button [class.on]="period() === p" [attr.aria-pressed]="period() === p" (click)="period.set(p)">{{ p ? t('days', { n: p }) : t('all') }}</button>
           }
@@ -67,87 +72,17 @@
       </details>
 
       <details class="card sec" open>
-        <summary><h3>{{ t('secStacks') }}</h3></summary>
-        <div class="split">
-          <app-donut [items]="stackSlices()" [center]="d.bytes ? '' : num(stackTotal())" />
-          <div class="table-wrap">
-            <table class="tbl">
-              <thead><tr>
-                <th>{{ t('colStack') }}</th>
-                @if (!d.bytes) { <th class="n">{{ t('colCommits') }}</th> }
-                <th class="n">{{ t('colShare') }}</th>
-                @if (d.kind === 'user') { <th class="n">{{ t('colRepos') }}</th> }
-              </tr></thead>
-              <tbody>
-                @for (s of stacks(); track s.label) {
-                  <tr>
-                    <td><span class="dot" [style.background]="s.color"></span>{{ s.label }}</td>
-                    @if (!d.bytes) { <td class="n">{{ s.value }}</td> }
-                    <td class="n">{{ pct(s.value, stackTotal()) }}</td>
-                    @if (d.kind === 'user') { <td class="n">{{ s.repos || '—' }}</td> }
-                  </tr>
-                } @empty {
-                  <tr><td class="muted" colspan="4">{{ t('noData') }}</td></tr>
-                }
-              </tbody>
-            </table>
-          </div>
-        </div>
-        <p class="muted note">{{ d.bytes ? t('stacksRepo') : t('stacksUser') }}</p>
+        <summary><h3 class="lbl">{{ t('secPeople') }}</h3><span class="hatch"></span><span class="tg" aria-hidden="true"></span></summary>
+        <app-donut [items]="peopleSlices()" [center]="num(inPeriod().length)" [unit]="t('unitCommits')" />
       </details>
 
       <details class="card sec" open>
-        <summary><h3>{{ t('secPeople') }}</h3></summary>
-        <div class="split">
-          <app-donut [items]="peopleSlices()" [center]="num(inPeriod().length)" />
-          <div class="table-wrap">
-            <table class="tbl">
-              <thead><tr><th>{{ t('colPerson') }}</th><th class="n">{{ t('colCommits') }}</th><th class="n">{{ t('colShare') }}</th><th class="n">{{ t('colLast') }}</th></tr></thead>
-              <tbody>
-                @for (r of people(); track r.label) {
-                  <tr>
-                    <td><span class="dot" [style.background]="colors().get(r.label)"></span>{{ r.label }}</td>
-                    <td class="n">{{ r.commits }}</td>
-                    <td class="n">{{ pct(r.commits, inPeriod().length) }}</td>
-                    <td class="n muted">{{ fmt(r.last, 'day') }}</td>
-                  </tr>
-                } @empty {
-                  <tr><td class="muted" colspan="4">{{ t('noData') }}</td></tr>
-                }
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </details>
-
-      <details class="card sec wide" open>
-        <summary><h3>{{ t('secRepos') }}</h3></summary>
-        <div class="table-wrap">
-          <table class="tbl">
-            <thead><tr><th>{{ t('colRepo') }}</th><th>{{ t('colStack') }}</th><th class="n">{{ t('colCommits') }}</th><th class="n">{{ t('colLast') }}</th></tr></thead>
-            <tbody>
-              @for (r of repos(); track r.label) {
-                <tr>
-                  <td class="ellipsis">{{ r.label }}</td>
-                  <td>{{ d.languages[r.label] ?? '—' }}</td>
-                  <td class="n">{{ r.commits }}</td>
-                  <td class="n muted">{{ fmt(r.last, 'day') }}</td>
-                </tr>
-              } @empty {
-                <tr><td class="muted" colspan="4">{{ t('noData') }}</td></tr>
-              }
-            </tbody>
-          </table>
-        </div>
-      </details>
-
-      <details class="card sec" open>
-        <summary><h3>{{ t('secActivity') }}</h3></summary>
+        <summary><h3 class="lbl">{{ t('secActivity') }}</h3><span class="hatch"></span><span class="info" tabindex="0" [attr.aria-label]="t('agendaHint')" (click)="$event.preventDefault()">i<span class="tip" role="tooltip">{{ t('agendaHint') }}</span></span><span class="tg" aria-hidden="true"></span></summary>
         <app-heatmap [days]="heat()" [selected]="dayKey()" (pick)="pickDay($event)" />
         <div class="agenda">
           @if (day(); as when) {
             <h4>{{ fmt(when, 'dayLong') }}</h4>
-            <app-commit-list [commits]="dayCommits()" [colors]="colors()" [showRepo]="multiRepo()" [scroll]="false" [timeOnly]="true"
+            <app-commit-list [commits]="dayCommits()" [colors]="colors()" [showRepo]="multiRepo()" [timeOnly]="true"
                              [empty]="t('agendaNone', { date: fmt(when, 'day') })" (load)="details($event)" />
           } @else {
             <p class="muted note">{{ t('agendaHint') }}</p>
@@ -156,19 +91,21 @@
       </details>
 
       <details class="card sec" open>
-        <summary><h3>{{ t('secChanged') }}</h3></summary>
+        <summary><h3 class="lbl">{{ t('secRepos') }}</h3><span class="hatch"></span><span class="tg" aria-hidden="true"></span></summary>
+        <app-bar-list [items]="repoBars()" />
+      </details>
+
+      <details class="card sec" open>
+        <summary><h3 class="lbl">{{ t('secChanged') }}</h3><span class="hatch"></span><span class="info" tabindex="0" [attr.aria-label]="t('changedNote', { a: detailed().length, b: inPeriod().length })" (click)="$event.preventDefault()">i<span class="tip" role="tooltip">{{ t('changedNote', { a: detailed().length, b: inPeriod().length }) }}</span></span><span class="tg" aria-hidden="true"></span></summary>
         <div class="seg small" role="group" [attr.aria-label]="t('groupBy')">
           <button [class.on]="pathMode() === 'folder'" [attr.aria-pressed]="pathMode() === 'folder'" (click)="pathMode.set('folder')">{{ t('folders') }}</button>
           <button [class.on]="pathMode() === 'file'" [attr.aria-pressed]="pathMode() === 'file'" (click)="pathMode.set('file')">{{ t('files') }}</button>
         </div>
         <app-bar-list [items]="paths()" [empty]="t('changedEmpty')" />
-        @if (detailed().length < inPeriod().length) {
-          <p class="muted note">{{ t('changedNote', { a: detailed().length, b: inPeriod().length }) }}</p>
-        }
       </details>
 
-      <details class="card sec wide" open>
-        <summary><h3>{{ t('secCommits') }} <span class="muted count">{{ inPeriod().length }}</span></h3></summary>
+      <details class="card sec span-3">
+        <summary><h3 class="lbl">{{ t('secCommits') }} <span class="muted count">{{ inPeriod().length }}</span></h3><span class="hatch"></span><span class="tg" aria-hidden="true"></span></summary>
         <app-commit-list [commits]="inPeriod()" [colors]="colors()" [showRepo]="multiRepo()" (load)="details($event)" />
       </details>
     </section>
