@@ -57,5 +57,17 @@ export function demoAnalysis(now = new Date()): Analysis {
     years,
     languages: Object.fromEntries(REPOS.map((r) => [r.name, r.language])),
     ownRepos: { TypeScript: 4, Java: 2, Python: 2, Shell: 1 },
+    profile: {
+      name: 'Demo Dev', login: 'demo', org: false, avatar: '', bio: 'Builds shops, payment APIs and sales reports.',
+      company: 'Demo Lda', location: 'Lisboa', blog: '', followers: 128, repos: 9,
+    },
+    events: commits.slice(0, 6).map((c, i) => ({
+      kind: i === 2 ? ('prMerged' as const) : ('push' as const), actor: c.author, repo: c.repo, date: c.date, n: 1 + (i % 3), text: i === 2 ? c.message : 'main',
+    })),
+    descriptions: {
+      'demo/loja-online': 'Online shop in Angular with cart and checkout',
+      'demo/api-pagamentos': 'Payments REST API in Spring Boot',
+      'demo/dados-vendas': 'Sales ETL and analytics dashboard with pandas',
+    },
   };
 }

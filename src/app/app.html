@@ -1,3 +1,4 @@
+<app-bg3d />
 <div class="plants" aria-hidden="true"><svg class="plant fern" viewBox="0 0 200 260"><path class="stem" d="M100 258 C 97 190, 104 120, 99 22"/><ellipse cx="64" cy="228" rx="36" ry="9" transform="rotate(-28 100 228)"/><ellipse cx="136" cy="222" rx="36" ry="9" transform="rotate(28 100 222)"/><ellipse cx="67" cy="203" rx="33" ry="8.5" transform="rotate(-28 100 203)"/><ellipse cx="133" cy="197" rx="33" ry="8.5" transform="rotate(28 100 197)"/><ellipse cx="70" cy="178" rx="30" ry="8" transform="rotate(-28 100 178)"/><ellipse cx="130" cy="172" rx="30" ry="8" transform="rotate(28 100 172)"/><ellipse cx="73" cy="153" rx="27" ry="7.5" transform="rotate(-28 100 153)"/><ellipse cx="127" cy="147" rx="27" ry="7.5" transform="rotate(28 100 147)"/><ellipse cx="77" cy="128" rx="23" ry="7" transform="rotate(-28 100 128)"/><ellipse cx="123" cy="122" rx="23" ry="7" transform="rotate(28 100 122)"/><ellipse cx="81" cy="103" rx="19" ry="6" transform="rotate(-28 100 103)"/><ellipse cx="119" cy="97" rx="19" ry="6" transform="rotate(28 100 97)"/><ellipse cx="85" cy="80" rx="15" ry="5" transform="rotate(-28 100 80)"/><ellipse cx="115" cy="74" rx="15" ry="5" transform="rotate(28 100 74)"/><ellipse cx="89" cy="58" rx="11" ry="4.2" transform="rotate(-28 100 58)"/><ellipse cx="111" cy="52" rx="11" ry="4.2" transform="rotate(28 100 52)"/><ellipse cx="92" cy="38" rx="8" ry="3.5" transform="rotate(-28 100 38)"/><ellipse cx="108" cy="32" rx="8" ry="3.5" transform="rotate(28 100 32)"/></svg><svg class="plant leaf" viewBox="0 0 220 220"><path d="M12 208 C 6 110, 96 22, 208 12 C 200 112, 118 200, 12 208 Z"/><path class="vein" d="M12 208 L 200 20 M60 160 L40 110 M60 160 L110 168 M100 120 L84 66 M100 120 L152 128 M140 80 L130 36 M140 80 L182 86"/></svg></div>
 <header class="top wrap">
   <div class="brand"><span class="logo" aria-hidden="true"></span> Trace</div>
@@ -29,6 +30,8 @@
     @if (error(); as e) { <p class="error" role="alert">{{ t(e.key, { p: e.p ?? '' }) }}</p> }
   </section>
 
+  <app-ranking (pick)="pickUser($event)" />
+
   @if (data(); as d) {
     <section class="toolbar">
       <div class="who">
@@ -36,9 +39,47 @@
         @if (d.createdAt) { <p class="muted since">{{ t('since', { date: fmt(d.createdAt, 'date') }) }}</p> }
       </div>
       <div class="toolbar-actions">
+        @if (shareId()) {
+          <button class="cy small" (click)="copy('link', shareLink())">{{ copied() === 'link' ? t('copied') : t('copyLink') }}</button>
+        }
+        <button class="cy small" (click)="copy('report', report())">{{ copied() === 'report' ? t('copied') : t('copyReport') }}</button>
         <button class="cy small" (click)="setAll(true)">{{ t('openAll') }}</button>
         <button class="cy small" (click)="setAll(false)">{{ t('closeAll') }}</button>
       </div>
+    </section>
+
+    <section class="profile card">
+      @if (d.profile; as p) {
+        <div class="who-card">
+          @if (p.avatar) { <img class="avatar" [src]="p.avatar" alt="" width="64" height="64" referrerpolicy="no-referrer" /> }
+          <div class="who-text">
+            <p class="pname">{{ p.name || p.login }} @if (p.name) { <span class="muted">{{ p.login }}</span> } @if (p.org) { <span class="tag">org</span> }</p>
+            @if (p.bio) { <p class="bio">{{ p.bio }}</p> }
+            <p class="meta muted">
+              @if (p.company) { <span>🏢 {{ p.company }}</span> }
+              @if (p.location) { <span>📍 {{ p.location }}</span> }
+              @if (p.blog) { <a [href]="p.blog" target="_blank" rel="noopener noreferrer nofollow">🔗 {{ p.blog.replace('https://', '').replace('http://', '') }}</a> }
+              <span>{{ d.kind === 'repo' ? '★ ' + num(p.followers) : t('followersN', { n: num(p.followers) }) }}</span>
+              @if (p.repos) { <span>{{ t('reposCount', { n: num(p.repos) }) }}</span> }
+            </p>
+          </div>
+        </div>
+      }
+      @if (strengths().length) {
+        <div class="good">
+          <p class="role"><span class="muted">{{ t('isA') }}</span> <b>{{ tk('role_' + role()) }}</b></p>
+          <p class="muted small-label">{{ t('goodAt') }}</p>
+          <ul class="chips">
+            @for (s of strengths(); track s.area) {
+              <li class="chip" tabindex="0" [attr.aria-label]="tk('area_' + s.area) + ': ' + s.evidence.join(', ')">
+                <span class="chip-name">{{ tk('area_' + s.area) }}</span>
+                <span class="chip-bar"><i [style.width.%]="s.level"></i></span>
+                <span class="tip" role="tooltip">{{ t('evidence') }}: {{ s.evidence.join(' · ') }}</span>
+              </li>
+            }
+          </ul>
+        </div>
+      }
     </section>
 
     @if (!commits().length) { <p class="card muted">{{ t('emptyResult') }}</p> }
@@ -102,6 +143,66 @@
           <button [class.on]="pathMode() === 'file'" [attr.aria-pressed]="pathMode() === 'file'" (click)="pathMode.set('file')">{{ t('files') }}</button>
         </div>
         <app-bar-list [items]="paths()" [empty]="t('changedEmpty')" />
+      </details>
+
+      <details class="card sec" open>
+        <summary><h3 class="lbl">{{ t('secRhythm') }}</h3><span class="hatch"></span><span class="info" tabindex="0" [attr.aria-label]="t('rhythmNote')" (click)="$event.preventDefault()">i<span class="tip" role="tooltip">{{ t('rhythmNote') }}</span></span><span class="tg" aria-hidden="true"></span></summary>
+        @if (rhythm(); as r) {
+          <div class="punch" role="img" [attr.aria-label]="t('rhythmPeak', { h: r.peakHour, d: weekdays()[r.peakDay] })">
+            @for (row of r.grid; track $index; let wd = $index) {
+              <span class="pd">{{ weekdays()[wd] }}</span>
+              @for (n of row; track $index) { <i [style.--s]="r.max ? n / r.max : 0" [class.z]="!n"></i> }
+            }
+            <span></span>
+            @for (h of hours; track h) { <span class="ph">{{ h % 6 === 0 ? h : '' }}</span> }
+          </div>
+          <div class="facts">
+            <div><b>{{ r.longest }}</b><span>{{ t('rStreak') }}</span></div>
+            <div><b>{{ r.current }}</b><span>{{ t('rCurrent') }}</span></div>
+            <div><b>{{ r.peakHour }}h</b><span>{{ t('rPeak') }}</span></div>
+            <div><b>{{ r.weekend }}%</b><span>{{ t('rWeekend') }}</span></div>
+          </div>
+        }
+      </details>
+
+      @if (d.events.length) {
+        <details class="card sec" open>
+          <summary><h3 class="lbl">{{ t('secEvents') }}</h3><span class="hatch"></span><span class="tg" aria-hidden="true"></span></summary>
+          <ul class="events">
+            @for (e of d.events; track $index) {
+              <li>
+                <span class="ev-k" [attr.data-k]="e.kind"></span>
+                <span class="ev-t">{{ tk('ev_' + e.kind, { n: e.n, text: e.text, repo: e.repo, actor: e.actor }) }}</span>
+                <time class="muted" [attr.datetime]="e.date.toISOString()">{{ fmt(e.date, 'dateTime') }}</time>
+              </li>
+            }
+          </ul>
+        </details>
+      }
+
+      <details class="card sec span-3 skills" open>
+        <summary><h3 class="lbl">{{ t('secSkills') }}</h3><span class="hatch"></span><span class="info" tabindex="0" [attr.aria-label]="t('skillsNote')" (click)="$event.preventDefault()">i<span class="tip" role="tooltip">{{ t('skillsNote') }}</span></span><span class="tg" aria-hidden="true"></span></summary>
+        <div class="skills-head">
+          <p class="muted note">{{ t('skillsLead', { n: skillList().length }) }}</p>
+          <button class="cy" (click)="generate()" [disabled]="skillBusy() || !skillList().length">
+            {{ skillBusy() ? t('skillsBusy') : skillPage() < 0 ? t('skillsGen') : t('skillsMore') }}
+          </button>
+        </div>
+        @if (shownSkills().length) {
+          <div class="skill-grid">
+            @for (k of shownSkills(); track k.name) {
+              <article class="skill">
+                <header>
+                  <code class="skill-name">{{ k.name }}</code>
+                  <button class="cy small" (click)="copy(k.name, skillText(k))">{{ copied() === k.name ? t('copied') : t('copy') }}</button>
+                </header>
+                <p class="skill-desc">{{ k.description }}</p>
+                <pre class="skill-body">{{ k.body }}</pre>
+                <p class="muted skill-path">.claude/skills/{{ k.name }}/SKILL.md</p>
+              </article>
+            }
+          </div>
+        }
       </details>
 
       <details class="card sec span-3">

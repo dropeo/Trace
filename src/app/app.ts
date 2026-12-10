@@ -1,11 +1,14 @@
-import { Component, computed, effect, signal } from '@angular/core';
+import { afterNextRender, Component, computed, effect, signal } from '@angular/core';
 import { bucket, countBy, dayKey, langColor, PALETTE, perDay, rowsBy, top, topPaths } from './analysis';
 import { BarList } from './bar-list';
+import { Bg3d } from './bg3d';
 import { CommitList } from './commit-list';
 import { demoAnalysis } from './demo';
 import { Donut } from './donut';
 import { Analysis, analyse, ApiError, Commit, DAYS, loadFiles, parseTarget } from './github';
 import { Heatmap } from './heatmap';
+import { commitStyle, rhythm, role, skills, skillText, strengths } from './insight';
+import { Ranking } from './ranking';
 import { fmt, Key, lang, num, setLang, t } from './i18n';
 import { Timeline } from './timeline';
 
@@ -13,15 +16,18 @@ const GREY = '#8b8b93';
 const AUTO_DETAILS = 5; // file stats cost one API request per commit, so only the newest are fetched up front
 const THEME_KEY = 'trace-theme';
 const LAST_KEY = 'trace-last-lookup';
+const SKILLS_SHOWN = 3;
+const SKILL_DETAILS = 10; // extra commits whose files are read once, so skills see real paths
 const COOLDOWN = 60_000; // one GitHub lookup per minute keeps a visitor far from GitHub's limits
 
 @Component({
   selector: 'app-root',
-  imports: [BarList, CommitList, Donut, Heatmap, Timeline],
+  imports: [BarList, Bg3d, CommitList, Donut, Heatmap, Ranking, Timeline],
   templateUrl: './app.html',
 })
 export class App {
   protected readonly t = t;
+  protected readonly tk = (k: string, p: Record<string, string | number> = {}) => t(k as Key, p); // keys built from data
   protected readonly fmt = fmt;
   protected readonly num = num;
   protected readonly lang = lang;
@@ -112,6 +118,28 @@ export class App {
   protected readonly paths = computed(() => topPaths(this.detailed(), this.pathMode(), 8, t('root')));
   protected readonly multiRepo = computed(() => this.repos().length > 1);
 
+  // what the person is good at and how they work: all from the analysed commits, no extra requests
+  protected readonly strengths = computed(() => (this.data() ? strengths(this.data()!, this.commits()) : []));
+  protected readonly role = computed(() => role(this.strengths()));
+  protected readonly rhythm = computed(() => rhythm(this.commits()));
+  protected readonly style = computed(() => commitStyle(this.commits()));
+  protected readonly weekdays = computed(() =>
+    Array.from({ length: 7 }, (_, i) => new Intl.DateTimeFormat(lang() === 'pt' ? 'pt-BR' : 'en', { weekday: 'short' }).format(new Date(2024, 0, 7 + i))),
+  );
+  protected readonly hours = Array.from({ length: 24 }, (_, h) => h);
+
+  protected readonly skillList = computed(() => (this.data() ? skills(this.data()!, this.commits()) : []));
+  protected readonly skillPage = signal(-1); // -1 = not generated yet for this result
+  protected readonly skillBusy = signal(false);
+  protected readonly shownSkills = computed(() => {
+    const all = this.skillList();
+    if (this.skillPage() < 0 || !all.length) return [];
+    const start = (this.skillPage() * SKILLS_SHOWN) % all.length;
+    return Array.from({ length: Math.min(SKILLS_SHOWN, all.length) }, (_, i) => all[(start + i) % all.length]);
+  });
+  protected readonly copied = signal('');
+  protected readonly skillText = skillText;
+
   private readonly cache = new Map<string, { data: Analysis; commits: Commit[] }>(); // re-opening a result costs no request
   private key = '';
   private run = 0;
@@ -120,7 +148,63 @@ export class App {
   constructor() {
     effect(() => (document.documentElement.dataset['theme'] = this.theme()));
     this.countdown();
+    // a shared link (?u=user or ?u=user/repo) opens straight on that analysis
+    afterNextRender(() => {
+      const u = new URLSearchParams(location.search).get('u');
+      if (!u) return;
+      const raw = u.includes('/') ? 'github.com/' + u : u;
+      const input = document.getElementById('q') as HTMLInputElement | null;
+      if (input) input.value = u;
+      if (parseTarget(raw)) this.analyse(raw);
+    });
   }
+
+  /** Three skills per click, cycling through everything the data supports; the first click reads a few more commits' files. */
+  protected async generate() {
+    if (this.skillPage() < 0 && !this.data()?.demo) {
+      this.skillBusy.set(true);
+      const missing = this.commits().filter((c) => !c.files).slice(0, SKILL_DETAILS);
+      await Promise.all(missing.map((c) => this.details(c, true)));
+      this.skillBusy.set(false);
+    }
+    this.skillPage.update((p) => p + 1);
+  }
+
+  protected async copy(id: string, text: string) {
+    try {
+      await navigator.clipboard.writeText(text);
+      this.copied.set(id);
+      setTimeout(() => this.copied() === id && this.copied.set(''), 1800);
+    } catch {
+      this.copied.set('');
+    }
+  }
+
+  /** A short Markdown summary for a README, a CV or a chat. */
+  protected report(): string {
+    const d = this.data();
+    if (!d) return '';
+    const r = this.rhythm();
+    const lines = [
+      `## ${this.title()}`,
+      '',
+      `**${t(('role_' + this.role()) as Key)}** · ${t('goodAt')}: ${this.strengths().slice(0, 4).map((s) => t(('area_' + s.area) as Key)).join(', ')}`,
+      '',
+      `- ${t('statTotal')}: ${d.total === null ? '—' : num(d.total)}`,
+      `- ${t('statTop')}: ${this.topStack()} · ${this.stackSlices().slice(0, 4).map((s) => `${s.label} ${this.pct(s.value, this.stackTotal())}`).join(', ')}`,
+      `- ${t('rhythmPeak', { h: String(r.peakHour).padStart(2, '0'), d: this.weekdays()[r.peakDay] })}`,
+      `- ${t('rhythmStreak', { n: r.longest })}`,
+      ...(this.shareId() ? ['', this.shareLink()] : []),
+    ];
+    return lines.join('\n');
+  }
+
+  protected shareId(): string {
+    const d = this.data();
+    return !d || d.demo ? '' : d.name;
+  }
+
+  protected shareLink = () => `${location.origin}/?u=${encodeURIComponent(this.shareId())}`.replace('%2F', '/');
 
   protected pct = (v: number, total: number) => `${total ? Math.round((v / total) * 100) : 0}%`;
 
@@ -150,6 +234,16 @@ export class App {
     this.data.set(data);
     this.commits.set(commits);
     this.day.set(null);
+    this.skillPage.set(-1);
+    history.replaceState(null, '', data.demo ? location.pathname : `?u=${encodeURIComponent(data.name).replace('%2F', '/')}`);
+  }
+
+  /** From the ranking: fill the box and analyse. */
+  protected pickUser(login: string) {
+    const input = document.getElementById('q') as HTMLInputElement | null;
+    if (input) input.value = login;
+    scrollTo({ top: 0, behavior: 'smooth' });
+    this.analyse(login);
   }
 
   private startCooldown() {
