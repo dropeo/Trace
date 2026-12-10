@@ -18,7 +18,7 @@ Escreva um usuário ou link do GitHub e clique em **Analisar**. O Trace lê os d
 - Calendário de 100 dias: clique num dia e veja os commits.
 - Arquivos mais alterados e lista de commits com `+`/`−`.
 - **Bom em…**: perfil técnico (front-end, back-end, dados, IA, DevOps…) com a evidência de cada área.
-- **Skills para o Claude Code** geradas a partir dos dados: estilo de commit, guia de cada repositório, stacks, testes e entrega.
+- **Skills** geradas a partir dos dados: estilo de commit, guia de cada repositório, stacks, testes e entrega.
 - Ritmo (dia × hora, sequências), perfil público e atividade recente.
 - Top 100 do GitHub, atualizado a cada 5 minutos. Funciona com usuários, repositórios e organizações.
 - Link para partilhar (`?u=usuario`) e relatório em Markdown.
@@ -66,7 +66,7 @@ Type a GitHub user or link and click **Analyse**. Trace reads the data once and 
 - 100-day calendar: click a day to see its commits.
 - Most changed files and a commit list with `+`/`−`.
 - **Good at…**: a technical profile (front-end, back-end, data, AI, DevOps…) with the evidence for each area.
-- **Claude Code skills** generated from the data: commit style, a guide per repository, stacks, tests and delivery.
+- **Skills** generated from the data: commit style, a guide per repository, stacks, tests and delivery.
 - Rhythm (weekday × hour, streaks), public profile and recent activity.
 - GitHub top 100, refreshed every 5 minutes. Works for users, repositories and organisations.
 - Shareable link (`?u=user`) and a Markdown report.
