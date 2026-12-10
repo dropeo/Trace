@@ -73,6 +73,15 @@ export class App {
     }));
   });
   protected readonly stackSlices = computed(() => top(this.stacks(), 6, t('other')));
+  protected readonly stackNotes = computed(() =>
+    Object.fromEntries(this.stacks().filter((s) => s.repos).map((s) => [s.label, t('reposN', { n: s.repos })])),
+  );
+  protected readonly repoBars = computed(() =>
+    this.repos().slice(0, 8).map((r, i) => {
+      const language = this.data()?.languages[r.label];
+      return { label: r.label, value: r.commits, color: language ? langColor(language, i) : undefined };
+    }),
+  );
   protected readonly stackTotal = computed(() => this.stacks().reduce((s, b) => s + b.value, 0));
   protected readonly topStack = computed(() => this.stacks().find((s) => s.label !== t('other'))?.label ?? '—');
 

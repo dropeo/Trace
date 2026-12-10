@@ -84,7 +84,7 @@ export function topPaths(commits: Commit[], mode: 'file' | 'folder', n = 8, root
 export const firstLine = (msg: string) => msg.split('\n', 1)[0];
 
 /** One colour per person or repository, the same in every chart, table and list. */
-export const PALETTE = ['#4f6bed', '#e0884a', '#2fa37a', '#c2507a', '#8a63d2', '#2b9bb8', '#c9a227', '#7a8597'];
+export const PALETTE = ['#9b3d86', '#c0482f', '#5f9a45', '#d9a441', '#c45ab0', '#3f8f8a', '#e07a5f', '#8a7a6d']; // angelim, heartwood, leaf…
 
 /** GitHub's own language colours, so stacks look familiar. */
 const LANG_COLORS: Record<string, string> = {
