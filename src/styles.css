@@ -1,15 +1,15 @@
 :root {
-  /* angelim-roxo heartwood, the red of a fresh Amazon cut, cream sapwood and leaf green */
-  --bg: #f5ede1; --card: rgba(255, 250, 242, 0.9); --text: #2b141f; --muted: #7a6168; --line: #e1cfbd;
-  --accent: #7b2d69; --neon: #9b3d86; --neon2: #b0442c; --leaf: #3f7a2c; --add: #3f7a2c; --del: #b0442c; --err-bg: #f6dcd4;
-  --h0: #ecdfd0; --h1: #e2bcd6; --h2: #c47fb3; --h3: #9b3d86; --h4: #6a2459;
+  /* graphite on cream, with a rust red and leaf green for the data */
+  --bg: #f5ede1; --card: rgba(255, 250, 242, 0.9); --text: #222222; --muted: #6f6a64; --line: #e1cfbd;
+  --accent: #2b2b2b; --neon: #4a4a4a; --neon2: #b0442c; --leaf: #3f7a2c; --add: #3f7a2c; --del: #b0442c; --err-bg: #f6dcd4;
+  --h0: #ecdfd0; --h1: #cfc6bb; --h2: #9a948c; --h3: #5c5853; --h4: #2b2b2b;
   --mono: ui-monospace, 'Cascadia Mono', 'SF Mono', Menlo, monospace;
   color-scheme: light;
 }
 [data-theme='dark'] {
-  --bg: #140a10; --card: rgba(30, 15, 24, 0.88); --text: #efe2cf; --muted: #a98f95; --line: #3a2230;
-  --accent: #9b3d86; --neon: #d46cc0; --neon2: #d9583b; --leaf: #6fae52; --add: #6fae52; --del: #e0634a; --err-bg: #3a1a16;
-  --h0: #26131e; --h1: #4a1e3d; --h2: #6e2a5b; --h3: #9b3d86; --h4: #d06cb9;
+  --bg: #121212; --card: rgba(28, 28, 28, 0.88); --text: #efe2cf; --muted: #a39d96; --line: #333333;
+  --accent: #5c5c5c; --neon: #c9c2b8; --neon2: #d9583b; --leaf: #6fae52; --add: #6fae52; --del: #e0634a; --err-bg: #3a1a16;
+  --h0: #262626; --h1: #3d3d3d; --h2: #5e5e5e; --h3: #8a8a8a; --h4: #c9c2b8;
   color-scheme: dark;
 }
 

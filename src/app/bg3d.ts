@@ -32,7 +32,7 @@ export class Bg3d {
       };
       const css = getComputedStyle(document.documentElement);
       const draw = () => {
-        const colors = ['--neon', '--neon2', '--leaf'].map((v) => css.getPropertyValue(v).trim() || '#9b3d86');
+        const colors = ['--neon', '--neon2', '--leaf'].map((v) => css.getPropertyValue(v).trim() || '#4a4a4a');
         ctx.clearRect(0, 0, w, h);
         const s = Math.min(w, h) * 0.34, cx = w * 0.78, cy = h * 0.42;
         const [cxr, sxr, cyr, syr] = [Math.cos(rx), Math.sin(rx), Math.cos(ry), Math.sin(ry)];
