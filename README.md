@@ -2,6 +2,82 @@
 
 **Who did what, and when, on any public GitHub user or repository.**
 
+🚀 **[Live demo · trace-system.vercel.app](https://trace-system.vercel.app)** &nbsp;·&nbsp; Angular 22 · TypeScript · RxJS · Vitest · Docker · Vercel
+
+<p align="center">
+  <img src="public/og.png" alt="Trace analysing a GitHub profile" width="900" />
+</p>
+
+---
+
+## 📌 What it does
+
+Type a GitHub user, organisation or repository link and click **Analyse**. Trace reads the public data once and builds the whole dashboard in the browser: no server, no login, no tokens.
+
+## ✨ Features
+
+- **History:** commits per year since the account was created, and the last 100 commits over time (7, 30, 100 days or all).
+- **Activity calendar:** 100 days at a glance; click a day to see its commits.
+- **Who and what:** stacks, people and repositories as charts, most-changed files and a commit list with `+`/`−`.
+- **Good at…:** a technical profile (front-end, back-end, data, AI, DevOps…) with the evidence behind each area.
+- **Skills:** guides generated from the data: commit style, one guide per repository, stacks, tests and delivery.
+- **Rhythm:** weekday × hour heatmap, streaks, public profile and recent activity.
+- **GitHub top 100**, refreshed every 5 minutes.
+- **Share and export:** shareable link (`?u=user`) and a Markdown report.
+- PT | EN, light and dark mode, visitor's time zone.
+
+## 🏗️ How it works
+
+```
+input ──▶ parseTarget()          user, org or repo link, validated before any request
+      ──▶ github.ts              GitHub REST API, rate-limit aware (403/429 + reset time)
+      ──▶ analysis.ts            pure functions: years, calendar, stacks, files, rhythm
+      ──▶ insight.ts             "Good at…" profile and generated guides
+      ──▶ Angular signals        state for the standalone components
+      ──▶ charts                 bar-list, donut, heatmap, timeline, ranking
+```
+
+- **Standalone components and signals**: no NgModules, state lives in signals and derived values in `computed()`.
+- **Pure analysis layer**: everything after the fetch is plain TypeScript with no Angular dependency, which keeps it easy to test.
+- **Friendly to GitHub's limits**: one analysis per minute per visitor, and a clear message with the reset time when GitHub says no.
+
+## 🔒 Security
+
+- Content Security Policy limited to the site itself and `api.github.com`.
+- Security headers (HSTS, X-Frame-Options, nosniff, Referrer-Policy, Permissions-Policy, COOP).
+- Input validated before any request; nothing is stored on a server.
+
+## 🧪 Tests
+
+16 unit tests with **Vitest** cover target parsing, the analysis functions and the insight profile.
+
+```bash
+npm test
+```
+
+## ⚙️ Run locally
+
+```bash
+git clone https://github.com/dropeo/Trace.git && cd Trace
+npm install
+npm start            # http://localhost:4200
+```
+
+Docker: `docker build -t trace . && docker run --rm -p 8080:8080 trace`
+
+## 📁 Project structure
+
+```
+src/app/
+├── app.ts / app.html     # page, state (signals) and layout
+├── github.ts             # GitHub API client
+├── analysis.ts           # pure analysis functions (+ spec)
+├── insight.ts            # "Good at…" and generated guides (+ spec)
+├── bar-list.ts · donut.ts · heatmap.ts · timeline.ts · ranking.ts · commit-list.ts
+├── bg3d.ts               # animated background
+└── i18n.ts               # PT | EN
+```
+
 ---
 
 # 🇧🇷 Português
@@ -46,54 +122,9 @@ Docker: `docker build -t trace . && docker run --rm -p 8080:8080 trace`
 
 Sem servidor, sem login, sem tokens. CSP restrita ao próprio site e à API do GitHub, cabeçalhos de segurança, scripts com SRI e entrada validada antes de qualquer pedido. Uma análise por minuto, para respeitar os limites do GitHub.
 
-## 👨‍💻 Autor
-
-**João Pedro Oliveira** · [@dropeo](https://github.com/dropeo)
-
 ---
 
-# 🇬🇧 English
+## 👤 Author
 
-## 📌 About
-
-Type a GitHub user or link and click **Analyse**. Trace reads the data once and builds the dashboard in the browser.
-
-## ✨ Features
-
-- Commits per year since the account was created.
-- Last 100 commits over time (7, 30, 100 days or all).
-- Stacks, people and repositories as charts.
-- 100-day calendar: click a day to see its commits.
-- Most changed files and a commit list with `+`/`−`.
-- **Good at…**: a technical profile (front-end, back-end, data, AI, DevOps…) with the evidence for each area.
-- **Skills** generated from the data: commit style, a guide per repository, stacks, tests and delivery.
-- Rhythm (weekday × hour, streaks), public profile and recent activity.
-- GitHub top 100, refreshed every 5 minutes. Works for users, repositories and organisations.
-- Shareable link (`?u=user`) and a Markdown report.
-- PT | EN, light and dark mode, visitor's time zone.
-
-## 🛠️ Tech Stack
-
-Angular 22 · TypeScript · Vitest · Docker · Vercel
-
-## 🖥️ Demo
-
-🚀 **[trace-system.vercel.app](https://trace-system.vercel.app)**
-
-## ⚙️ Run
-
-```bash
-git clone https://github.com/dropeo/Trace.git && cd Trace
-npm install
-npm start            # http://localhost:4200
-```
-
-Docker: `docker build -t trace . && docker run --rm -p 8080:8080 trace`
-
-## 🔒 Security
-
-No server, no login, no tokens. CSP limited to the site and the GitHub API, security headers, scripts with SRI and input validated before any request. One analysis per minute, within GitHub's limits.
-
-## 👨‍💻 Author
-
-**João Pedro Oliveira** · [@dropeo](https://github.com/dropeo)
+**João Pedro de Oliveira** · Full-Stack Developer · Porto, Portugal
+[Portfolio](https://dropedev.vercel.app) · [LinkedIn](https://www.linkedin.com/in/dropedev) · [GitHub](https://github.com/dropeo)
