@@ -122,6 +122,14 @@ npm start            # http://localhost:4200
 
 Docker: `docker build -t trace . && docker run --rm -p 8080:8080 trace`
 
+## 🧪 Testes
+
+16 testes unitários com **Vitest** cobrem a leitura do alvo, as funções de análise e o perfil "Bom em…".
+
+```bash
+npm test
+```
+
 ## 🔒 Segurança
 
 Sem servidor, sem login, sem tokens. CSP restrita ao próprio site e à API do GitHub, cabeçalhos de segurança, scripts com SRI e entrada validada antes de qualquer pedido. Uma análise por minuto, para respeitar os limites do GitHub.
