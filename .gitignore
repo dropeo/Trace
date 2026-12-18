@@ -43,8 +43,6 @@ __screenshots__/
 .DS_Store
 Thumbs.db
 
-# local tooling
-.vercel
-
+# Local tooling and secrets
 .vercel
 .env*
