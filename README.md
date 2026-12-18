@@ -57,6 +57,8 @@ npm test
 
 ## ⚙️ Run locally
 
+Requires Node.js 24.x (see `engines` in `package.json`).
+
 ```bash
 git clone https://github.com/dropeo/Trace.git && cd Trace
 npm install
@@ -109,6 +111,8 @@ Angular 22 · TypeScript · Vitest · Docker · Vercel
 🚀 **[trace-system.vercel.app](https://trace-system.vercel.app)**
 
 ## ⚙️ Executar
+
+Requer Node.js 24.x (ver `engines` no `package.json`).
 
 ```bash
 git clone https://github.com/dropeo/Trace.git && cd Trace
