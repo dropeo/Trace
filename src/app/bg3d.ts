@@ -31,8 +31,9 @@ export class Bg3d {
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       };
       const css = getComputedStyle(document.documentElement);
+      const readColors = () => ['--neon', '--neon2', '--leaf'].map((v) => css.getPropertyValue(v).trim() || '#4a4a4a');
+      let colors = readColors(); // read once, not on every frame; refreshed when the theme changes
       const draw = () => {
-        const colors = ['--neon', '--neon2', '--leaf'].map((v) => css.getPropertyValue(v).trim() || '#4a4a4a');
         ctx.clearRect(0, 0, w, h);
         const s = Math.min(w, h) * 0.34, cx = w * 0.78, cy = h * 0.42;
         const [cxr, sxr, cyr, syr] = [Math.cos(rx), Math.sin(rx), Math.cos(ry), Math.sin(ry)];
@@ -71,7 +72,10 @@ export class Bg3d {
         loop();
       }
       // theme colours change at runtime
-      const mo = new MutationObserver(() => still && draw());
+      const mo = new MutationObserver(() => {
+        colors = readColors();
+        if (still) draw();
+      });
       mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
       destroy.onDestroy(() => {
         cancelAnimationFrame(frame);
