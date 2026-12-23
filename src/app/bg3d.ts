@@ -29,6 +29,7 @@ export class Bg3d {
         w = innerWidth; h = innerHeight;
         cv.width = w * dpr; cv.height = h * dpr;
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        if (still) draw(); // resizing clears the canvas and no frame loop will repaint it
       };
       const css = getComputedStyle(document.documentElement);
       const readColors = () => ['--neon', '--neon2', '--leaf'].map((v) => css.getPropertyValue(v).trim() || '#4a4a4a');
@@ -65,8 +66,7 @@ export class Bg3d {
       };
       resize();
       addEventListener('resize', resize);
-      if (still) draw();
-      else {
+      if (!still) {
         addEventListener('pointermove', move, { passive: true });
         document.addEventListener('visibilitychange', vis);
         loop();
