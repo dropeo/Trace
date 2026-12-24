@@ -101,9 +101,9 @@ export function parseTarget(raw: string): Target | null {
 async function get<T>(path: string): Promise<T> {
   const res = await fetch(API + path, { headers: { Accept: 'application/vnd.github+json' } });
   if (res.ok) return res.json();
-  if ((res.status === 403 || res.status === 429) && res.headers.get('x-ratelimit-remaining') === '0') {
-    const reset = new Date(Number(res.headers.get('x-ratelimit-reset')) * 1000);
-    throw new ApiError('errRate', reset.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' }));
+  const reset = Number(res.headers.get('x-ratelimit-reset')) * 1000;
+  if ((res.status === 403 || res.status === 429) && res.headers.get('x-ratelimit-remaining') === '0' && reset) {
+    throw new ApiError('errRate', new Date(reset).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' }));
   }
   if (res.status === 403 || res.status === 429) throw new ApiError('errPause');
   // search answers 422 for a user that does not exist
