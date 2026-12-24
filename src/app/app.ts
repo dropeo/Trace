@@ -3,6 +3,7 @@ import { bucket, countBy, dayKey, langColor, PALETTE, perDay, rowsBy, top, topPa
 import { BarList } from './bar-list';
 import { Bg3d } from './bg3d';
 import { CommitList } from './commit-list';
+import { secondsLeft } from './cooldown';
 import { demoAnalysis } from './demo';
 import { Donut } from './donut';
 import { Analysis, analyse, ApiError, Commit, DAYS, loadFiles, parseTarget } from './github';
@@ -253,7 +254,7 @@ export class App {
   }
 
   private countdown() {
-    const left = () => Math.max(0, Math.ceil((Number(read('localStorage', LAST_KEY)) + COOLDOWN - Date.now()) / 1000));
+    const left = () => secondsLeft(Number(read('localStorage', LAST_KEY)), COOLDOWN);
     clearInterval(this.tick);
     this.wait.set(left());
     if (!this.wait()) return;
