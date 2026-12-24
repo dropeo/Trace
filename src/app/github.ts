@@ -65,6 +65,7 @@ const MAX_YEAR_BARS = 8; // one search per bar; GitHub allows 10 searches a minu
 const MAX_EXTRA_REPOS = 5; // language lookups for repositories the user does not own
 const ORG_REPOS = 3; // an organisation is read through its most recently pushed repositories
 const API = 'https://api.github.com';
+const TIMEOUT = 20_000; // a stalled connection must not leave the page analysing forever
 
 /** Error whose message is a translation key (see i18n.ts). */
 export class ApiError extends Error {
@@ -99,7 +100,7 @@ export function parseTarget(raw: string): Target | null {
 }
 
 async function get<T>(path: string): Promise<T> {
-  const res = await fetch(API + path, { headers: { Accept: 'application/vnd.github+json' } });
+  const res = await fetch(API + path, { headers: { Accept: 'application/vnd.github+json' }, signal: AbortSignal.timeout(TIMEOUT) });
   if (res.ok) return res.json();
   const reset = Number(res.headers.get('x-ratelimit-reset')) * 1000;
   if ((res.status === 403 || res.status === 429) && res.headers.get('x-ratelimit-remaining') === '0' && reset) {

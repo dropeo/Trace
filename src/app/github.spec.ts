@@ -21,6 +21,12 @@ describe('GitHub errors', () => {
     expect((await failure())?.key).toBe('errPause');
   });
 
+  it('gives every request a time limit', async () => {
+    answer(200, {}, { items: [] });
+    await topUsers();
+    expect(vi.mocked(fetch).mock.calls[0][1]?.signal).toBeInstanceOf(AbortSignal);
+  });
+
   it('tells apart not found and other failures', async () => {
     answer(404);
     expect((await failure())?.key).toBe('errNotFound');
