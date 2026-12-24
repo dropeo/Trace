@@ -76,9 +76,14 @@ describe('analysis', () => {
 
   it('splits history into at most 8 year bars, oldest years merged', () => {
     expect(yearRanges(new Date(2024, 5, 1), now)).toEqual([[2024, 2024], [2025, 2025], [2026, 2026]]);
-    const long = yearRanges(new Date(2011, 0, 1), now);
+    const long = yearRanges(new Date(2011, 5, 1), now);
     expect(long).toHaveLength(8);
     expect(long[0]).toEqual([2011, 2019]);
     expect(long[7]).toEqual([2026, 2026]);
+  });
+
+  it('uses UTC years, like the GitHub search it feeds', () => {
+    expect(yearRanges(new Date('2025-12-31T23:30:00Z'), new Date('2026-12-31T23:30:00Z'))).toEqual([[2025, 2025], [2026, 2026]]);
+    expect(yearRanges(new Date('2026-01-01T00:30:00Z'), new Date('2027-01-01T00:30:00Z'))).toEqual([[2026, 2026], [2027, 2027]]);
   });
 });

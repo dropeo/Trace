@@ -197,8 +197,8 @@ const newestFirst = (list: Commit[], now: Date) =>
 
 /** Year ranges from `from` to `now`, at most `max` of them: the oldest years share the first bar. */
 export function yearRanges(from: Date, now: Date, max = MAX_YEAR_BARS): [number, number][] {
-  const first = from.getFullYear();
-  const last = now.getFullYear();
+  const first = from.getUTCFullYear(); // GitHub's date filters are in UTC, and so is day()
+  const last = now.getUTCFullYear();
   const out: [number, number][] = [];
   const single = Math.min(last - first + 1, max);
   if (last - first + 1 > max) out.push([first, last - single + 1]);
@@ -212,7 +212,7 @@ async function yearCounts(query: string, from: Date, now: Date) {
   const counts = await Promise.allSettled(
     ranges.map(([a, b]) =>
       get<{ total_count: number }>(
-        `/search/commits?q=${query}+author-date:${a}-01-01..${b === now.getFullYear() ? day(now) : `${b}-12-31`}&per_page=1`,
+        `/search/commits?q=${query}+author-date:${a}-01-01..${b === now.getUTCFullYear() ? day(now) : `${b}-12-31`}&per_page=1`,
       ),
     ),
   );
