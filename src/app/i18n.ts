@@ -1,15 +1,16 @@
 import { signal } from '@angular/core';
+import { read, write } from './storage';
 
 export type Lang = 'en' | 'pt';
 const KEY = 'trace-lang';
 
 /** Opens in English; a PT choice lasts for the tab (same as the portfolio). */
-export const lang = signal<Lang>(sessionStorage.getItem(KEY) === 'pt' ? 'pt' : 'en');
+export const lang = signal<Lang>(read('sessionStorage', KEY) === 'pt' ? 'pt' : 'en');
 document.documentElement.lang = lang() === 'pt' ? 'pt-BR' : 'en';
 
 export function setLang(l: Lang) {
   lang.set(l);
-  sessionStorage.setItem(KEY, l);
+  write('sessionStorage', KEY, l);
   document.documentElement.lang = l === 'pt' ? 'pt-BR' : 'en';
 }
 

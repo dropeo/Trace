@@ -10,6 +10,7 @@ import { Heatmap } from './heatmap';
 import { commitStyle, rhythm, role, skills, skillText, strengths } from './insight';
 import { Ranking } from './ranking';
 import { fmt, Key, lang, num, setLang, t } from './i18n';
+import { read, write } from './storage';
 import { Timeline } from './timeline';
 
 const GREY = '#8b8b93';
@@ -43,7 +44,7 @@ export class App {
   protected readonly pathMode = signal<'folder' | 'file'>('folder');
   protected readonly day = signal<Date | null>(null);
   protected readonly theme = signal(
-    localStorage.getItem(THEME_KEY) ?? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'),
+    read('localStorage', THEME_KEY) ?? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'),
   );
   /** Seconds until the next GitHub lookup is allowed (one per minute, kept across reloads). */
   protected readonly wait = signal(0);
@@ -210,7 +211,7 @@ export class App {
 
   protected toggleTheme() {
     this.theme.set(this.theme() === 'dark' ? 'light' : 'dark');
-    localStorage.setItem(THEME_KEY, this.theme());
+    write('localStorage', THEME_KEY, this.theme());
   }
 
   /** Opens or closes every section at once; each one can still be toggled on its own. */
@@ -247,12 +248,12 @@ export class App {
   }
 
   private startCooldown() {
-    localStorage.setItem(LAST_KEY, String(Date.now()));
+    write('localStorage', LAST_KEY, String(Date.now()));
     this.countdown();
   }
 
   private countdown() {
-    const left = () => Math.max(0, Math.ceil((Number(localStorage.getItem(LAST_KEY)) + COOLDOWN - Date.now()) / 1000));
+    const left = () => Math.max(0, Math.ceil((Number(read('localStorage', LAST_KEY)) + COOLDOWN - Date.now()) / 1000));
     clearInterval(this.tick);
     this.wait.set(left());
     if (!this.wait()) return;
