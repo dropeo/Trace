@@ -1,6 +1,7 @@
 import { Component, DestroyRef, inject, output, signal } from '@angular/core';
 import { Ranked, topUsers } from './github';
 import { t } from './i18n';
+import { write } from './storage';
 
 const KEY = 'trace-ranking';
 const EVERY = 5 * 60_000; // refreshed every 5 minutes while open; one search request each time
@@ -60,7 +61,7 @@ export class Ranking {
     }
     try {
       const list = await topUsers();
-      sessionStorage.setItem(KEY, JSON.stringify({ at: Date.now(), list }));
+      write('sessionStorage', KEY, JSON.stringify({ at: Date.now(), list })); // a full quota must not hide a list that arrived
       this.set(Date.now(), list);
     } catch {
       this.failed.set(true); // the search quota is shared with analyses; the next refresh tries again
