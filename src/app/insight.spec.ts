@@ -54,6 +54,8 @@ describe('insight', () => {
   it('keeps only http(s) profile links and known events', () => {
     expect(safeLink('javascript:alert(1)')).toBe('');
     expect(safeLink('example.com')).toBe('https://example.com/');
+    expect(safeLink('mailto:me@example.com')).toBe('');
+    expect(safeLink('https://github.com@evil.com/')).toBe('');
     const ev = toActivity([
       { type: 'PushEvent', created_at: '2026-01-01T00:00:00Z', actor: { login: 'a' }, repo: { name: 'a/b' }, payload: { size: 2, ref: 'refs/heads/main' } },
       { type: 'GollumEvent', created_at: '2026-01-01T00:00:00Z', actor: { login: 'a' }, repo: { name: 'a/b' } },

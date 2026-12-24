@@ -135,6 +135,8 @@ export function safeLink(raw: string | null): string {
   if (!s) return '';
   try {
     const url = new URL(/^https?:\/\//i.test(s) ? s : 'https://' + s);
+    // "mailto:me@site.com" parses as a user name and password for site.com: never link to credentials
+    if (url.username || url.password) return '';
     return url.protocol === 'https:' || url.protocol === 'http:' ? url.href : '';
   } catch {
     return '';
