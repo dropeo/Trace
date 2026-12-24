@@ -69,6 +69,11 @@ describe('analysis', () => {
     expect(top(bars, 9, 'other')).toBe(bars);
   });
 
+  it('never shows two "other" slices', () => {
+    const bars = [['other', 9], ['a', 5], ['b', 4], ['c', 3]].map(([label, value]) => ({ label: String(label), value: Number(value) }));
+    expect(top(bars, 3, 'other').map((b) => [b.label, b.value])).toEqual([['a', 5], ['b', 4], ['other', 12]]);
+  });
+
   it('splits history into at most 8 year bars, oldest years merged', () => {
     expect(yearRanges(new Date(2024, 5, 1), now)).toEqual([[2024, 2024], [2025, 2025], [2026, 2026]]);
     const long = yearRanges(new Date(2011, 0, 1), now);

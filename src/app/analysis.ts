@@ -70,8 +70,10 @@ export function rowsBy(commits: Commit[], key: (c: Commit) => string): Row[] {
 /** Keeps the n - 1 biggest slices and folds the rest into one "other" slice. */
 export function top(bars: Bar[], n: number, other: string): Bar[] {
   if (bars.length <= n) return bars;
-  const rest = bars.slice(n - 1).reduce((s, b) => s + b.value, 0);
-  return [...bars.slice(0, n - 1), { label: other, value: rest, color: '#8b8b93' }];
+  // the list may already have an "other" entry: fold it in, or the chart shows two slices with one name
+  const kept = bars.filter((b) => b.label !== other).slice(0, n - 1);
+  const rest = bars.reduce((s, b) => s + b.value, 0) - kept.reduce((s, b) => s + b.value, 0);
+  return [...kept, { label: other, value: rest, color: '#8b8b93' }];
 }
 
 /** How many commits touched each file (or folder). */
