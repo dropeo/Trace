@@ -270,16 +270,18 @@ export class App {
       this.error.set({ key: 'errInput' });
       return;
     }
-    const run = ++this.run;
     const key = `${target.owner}/${target.repo ?? ''}`.toLowerCase();
     this.error.set(null);
     const cached = this.cache.get(key);
     if (cached) {
+      this.run++; // an analysis still running must not replace this one
+      this.loading.set(false);
       this.key = key;
       this.show(cached.data, cached.commits);
       return;
     }
-    if (this.wait()) return; // the countdown under the search box already says how long
+    if (this.wait()) return; // the countdown under the search box already says how long; a running analysis goes on
+    const run = ++this.run;
     this.startCooldown();
     this.loading.set(true);
     try {
