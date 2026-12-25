@@ -8,6 +8,9 @@ interface Driver {
   demo(): void;
   loading(): boolean;
   title(): string;
+  generate(): Promise<void>;
+  skillPage(): number;
+  report(): string;
 }
 
 const user = { login: 'ana', created_at: '2024-01-01T00:00:00Z', type: 'User', avatar_url: '', name: null, bio: null, company: null, location: null, blog: null, followers: 0, public_repos: 0 };
@@ -41,5 +44,24 @@ describe('App', () => {
     await first;
     expect(app.loading()).toBe(false);
     expect(app.title()).toContain('ana');
+  });
+
+  it('does not open skills on a result that replaced the one they were asked for', async () => {
+    let release = () => {};
+    const gate = new Promise<void>((r) => (release = r));
+    const commit = { sha: 'a1', html_url: '', author: null, commit: { message: 'm', author: { name: 'ana', date: '2024-02-01T00:00:00Z' } }, repository: { full_name: 'ana/x' } };
+    const slow = (url: string) => url.includes('/commits/a1');
+    vi.stubGlobal('fetch', vi.fn(async (url: string) => {
+      if (slow(url)) await gate;
+      return url.includes('/search/') ? new Response(JSON.stringify({ total_count: 1, items: [commit] })) : reply(url);
+    }));
+    const app = create();
+    const analysis = app.analyse('ana');
+    await vi.waitFor(() => expect(app.title()).toContain('ana'));
+    const skills = app.generate();
+    app.demo();
+    release();
+    await Promise.all([analysis, skills]);
+    expect(app.skillPage()).toBe(-1);
   });
 });

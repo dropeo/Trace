@@ -163,11 +163,13 @@ export class App {
 
   /** Three skills per click, cycling through everything the data supports; the first click reads a few more commits' files. */
   protected async generate() {
-    if (this.skillPage() < 0 && !this.data()?.demo) {
+    const result = this.data();
+    if (this.skillPage() < 0 && !result?.demo) {
       this.skillBusy.set(true);
       const missing = this.commits().filter((c) => !c.files).slice(0, SKILL_DETAILS);
       await Promise.all(missing.map((c) => this.details(c, true)));
       this.skillBusy.set(false);
+      if (this.data() !== result) return; // another result was opened meanwhile: its skills were not asked for
     }
     this.skillPage.update((p) => p + 1);
   }
