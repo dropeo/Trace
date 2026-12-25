@@ -189,15 +189,22 @@ export class App {
     const d = this.data();
     if (!d) return '';
     const r = this.rhythm();
+    const good = this.strengths().slice(0, 4).map((s) => t(('area_' + s.area) as Key)).join(', ');
+    const stacks = this.stackSlices().slice(0, 4).map((s) => `${s.label} ${this.pct(s.value, this.stackTotal())}`).join(', ');
     const lines = [
       `## ${this.title()}`,
       '',
-      `**${t(('role_' + this.role()) as Key)}** · ${t('goodAt')}: ${this.strengths().slice(0, 4).map((s) => t(('area_' + s.area) as Key)).join(', ')}`,
+      `**${t(('role_' + this.role()) as Key)}**${good && ` · ${t('goodAt')}: ${good}`}`,
       '',
       `- ${t('statTotal')}: ${d.total === null ? '—' : num(d.total)}`,
-      `- ${t('statTop')}: ${this.topStack()} · ${this.stackSlices().slice(0, 4).map((s) => `${s.label} ${this.pct(s.value, this.stackTotal())}`).join(', ')}`,
-      `- ${t('rhythmPeak', { h: String(r.peakHour).padStart(2, '0'), d: this.weekdays()[r.peakDay] })}`,
-      `- ${t('rhythmStreak', { n: r.longest })}`,
+      `- ${t('statTop')}: ${this.topStack()}${stacks && ` · ${stacks}`}`,
+      // without commits there is no peak: it would read "midnight, Sunday"
+      ...(r.activeDays
+        ? [
+            `- ${t('rhythmPeak', { h: String(r.peakHour).padStart(2, '0'), d: this.weekdays()[r.peakDay] })}`,
+            `- ${t('rhythmStreak', { n: r.longest })}`,
+          ]
+        : []),
       ...(this.shareId() ? ['', this.shareLink()] : []),
     ];
     return lines.join('\n');

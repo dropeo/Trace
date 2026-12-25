@@ -46,6 +46,16 @@ describe('App', () => {
     expect(app.title()).toContain('ana');
   });
 
+  it('reports an account without commits without inventing a rhythm', async () => {
+    vi.stubGlobal('fetch', vi.fn(async (url: string) => reply(url)));
+    const app = create();
+    await app.analyse('ana');
+    expect(app.report()).toContain('ana');
+    expect(app.report()).not.toMatch(/00h|00:00|: $|· $/m);
+    app.demo();
+    expect(app.report()).toMatch(/TypeScript \d+%/);
+  });
+
   it('does not open skills on a result that replaced the one they were asked for', async () => {
     let release = () => {};
     const gate = new Promise<void>((r) => (release = r));
