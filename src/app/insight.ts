@@ -294,7 +294,8 @@ const AREA_NAME: Record<Role, string> = {
   games: 'game development', fullstack: 'full-stack', engineer: 'software engineering',
 };
 
-const frontmatter = (name: string, description: string) => `---\nname: ${name}\ndescription: ${md(description)}\n---\n\n`;
+// Quoted: a plain YAML value cannot hold ": " or " #", and most descriptions do. A JSON string is valid YAML.
+const frontmatter = (name: string, description: string) => `---\nname: ${name}\ndescription: ${JSON.stringify(md(description))}\n---\n\n`;
 
 /** Skills for AI coding agents, written only from what the analysis shows; each claim carries its numbers. */
 export function skills(d: Analysis, commits: Commit[]): Skill[] {

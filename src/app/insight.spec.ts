@@ -51,6 +51,12 @@ describe('insight', () => {
     }
   });
 
+  it('quotes the skill description, so a colon or a # in it is still valid YAML', () => {
+    const text = skillText({ name: 'x-guide', description: 'Orientation for a/b (C#): "core" # and more', body: '' });
+    const value = text.split('\n')[2].slice('description: '.length);
+    expect(JSON.parse(value)).toBe('Orientation for a/b (C#): "core" # and more');
+  });
+
   it('keeps only http(s) profile links and known events', () => {
     expect(safeLink('javascript:alert(1)')).toBe('');
     expect(safeLink('example.com')).toBe('https://example.com/');
