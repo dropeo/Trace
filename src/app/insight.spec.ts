@@ -74,4 +74,11 @@ describe('insight', () => {
     for (const p of ['src/Latest.java', 'app/contest.kt', 'src/latest/index.ts']) expect(tests(p), p).toBe(0);
     for (const p of ['src/PayTest.java', 'src/HTTPTests.cs', 'Tests/Pay.swift', 'src/a.spec.ts', 'test_a.py']) expect(tests(p), p).toBe(100);
   });
+
+  it('does not take the assets folder of a website for a game', () => {
+    const none = { ...d, languages: {}, ownRepos: {}, descriptions: {} };
+    const areas = (path: string) => strengths(none, [c('2026-01-01', 'm', [path])]).map((s) => s.area);
+    expect(areas('src/assets/logo.svg')).not.toContain('games');
+    expect(areas('Assets/Player/Move.cs')).toContain('games');
+  });
 });

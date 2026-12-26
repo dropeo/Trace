@@ -34,7 +34,8 @@ const PATH_AREA: [RegExp, Area][] = [
   [/(^|\/)(kernel|drivers?|arch|firmware)\/|\.(c|h|cpp|hpp|cc|rs|s|asm)$/i, 'systems'],
   [/(^|\/)(auth|security|crypto)\/|csp|cors|jwt|oauth|sanitiz/i, 'security'],
   [/\.(md|mdx|rst|adoc)$|(^|\/)docs?\//i, 'docs'],
-  [/(^|\/)(Assets|Scenes|shaders)\/|\.(unity|gd|tscn|shader|glsl)$/i, 'games'],
+  [/(^|\/)(Assets|Scenes)\//, 'games'], // Unity's folders; a lowercase assets/ is any website's
+  [/(^|\/)shaders\/|\.(unity|gd|tscn|shader|glsl)$/i, 'games'],
 ];
 
 const WORD_AREA: [RegExp, Area][] = [
