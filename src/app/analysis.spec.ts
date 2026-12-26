@@ -12,6 +12,11 @@ describe('parseTarget', () => {
     expect(parseTarget('https://github.com/dropeo/Nexo/tree/main/src')).toEqual({ owner: 'dropeo', repo: 'Nexo' });
   });
 
+  it('accepts the page of an organisation', () => {
+    expect(parseTarget('https://github.com/orgs/angular')).toEqual({ owner: 'angular' });
+    expect(parseTarget('github.com/orgs/angular/repositories')).toEqual({ owner: 'angular' });
+  });
+
   it('rejects anything that is not a GitHub user or repository', () => {
     for (const bad of ['', '   ', 'https://evil.com/dropeo', 'https://github.com.evil.com/x', 'gitlab.com/x', '-bad',
       'a--b', 'x'.repeat(40), 'https://github.com/dropeo/..', 'javascript:alert(1)', 'user/repo']) {

@@ -77,7 +77,7 @@ export class ApiError extends Error {
 const OWNER = /^[A-Za-z0-9](?:[A-Za-z0-9]|-(?=[A-Za-z0-9])){0,38}$/;
 const REPO = /^[A-Za-z0-9._-]{1,100}$/;
 
-/** Accepts "user", "@user", "github.com/user/repo" or "https://github.com/user/repo(.git)". */
+/** Accepts "user", "@user", "github.com/orgs/name", "github.com/user/repo" or "https://github.com/user/repo(.git)". */
 export function parseTarget(raw: string): Target | null {
   let s = raw.trim().replace(/^@/, '');
   if (/^(https?:\/\/)?(www\.)?github\.com(\/|$)/i.test(s)) {
@@ -88,6 +88,8 @@ export function parseTarget(raw: string): Target | null {
       return null;
     }
     s = url.pathname;
+    const page = /^\/(?:orgs|users)\/([^/]+)/i.exec(s);
+    if (page) s = page[1]; // the page of an account: what follows is a tab, not a repository
   } else if (s.includes('/') || s.includes(':')) {
     return null; // a link to anything other than github.com
   }
