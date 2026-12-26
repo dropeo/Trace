@@ -19,7 +19,8 @@ const LANG_AREA: Record<string, Area[]> = {
   TeX: ['docs'], MDX: ['docs'],
 };
 
-const TEST_PATH = /(^|\/)(tests?|__tests__|spec|e2e|cypress|playwright)\/|\.(spec|test)\.\w+$|(^|\/)test_[^/]+\.py$|Tests?\.(java|kt|cs)$/i;
+// Case matters: Latest.java and contest.kt are not tests
+const TEST_PATH = /(^|\/)([Tt]ests?|__tests__|[Ss]pec|e2e|cypress|playwright)\/|\.(spec|test)\.\w+$|(^|\/)test_[^/]+\.py$|Tests?\.(java|kt|cs)$/;
 const OPS_PATH = /(^|\/)(\.github\/workflows|\.circleci|k8s|kubernetes|helm|terraform|ansible|deploy|infra)\/|(^|\/)(Dockerfile|docker-compose[^/]*|Makefile|Jenkinsfile|\.gitlab-ci\.yml|vercel\.json|netlify\.toml|nginx\.conf)$|\.tf$/i;
 
 const PATH_AREA: [RegExp, Area][] = [
