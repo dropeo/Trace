@@ -291,11 +291,14 @@ export async function analyse(t: Target): Promise<Analysis> {
   const extra = [...new Set(commits.map((c) => c.repo))].filter((r) => !(r in languages)).slice(0, MAX_EXTRA_REPOS);
   const [infos, years] = await Promise.all([
     Promise.allSettled(extra.map((r) => get<RepoJson>(`/repos/${r.split('/').map(encodeURIComponent).join('/')}`))),
-    yearCounts(
-      org ? orgRepos.map((r) => `repo:${r.full_name}`).join('+') : `author:${owner}`,
-      createdAt ?? commits.at(-1)?.date ?? now,
-      now,
-    ),
+    // an account with only forks leaves no repository to ask about, and an empty query counts all of GitHub
+    org && !orgRepos.length
+      ? []
+      : yearCounts(
+          org ? orgRepos.map((r) => `repo:${r.full_name}`).join('+') : `author:${owner}`,
+          createdAt ?? commits.at(-1)?.date ?? now,
+          now,
+        ),
   ]);
   infos.forEach((r, i) => (languages[extra[i]] = r.status === 'fulfilled' ? r.value.language : null));
   const counted = years.every((y) => y.count !== null);

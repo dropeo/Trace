@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { ApiError, topUsers } from './github';
+import { analyse, ApiError, topUsers } from './github';
 
 const answer = (status: number, headers: Record<string, string> = {}, body: unknown = {}) =>
   vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify(body), { status, headers })));
@@ -32,5 +32,25 @@ describe('GitHub errors', () => {
     expect((await failure())?.key).toBe('errNotFound');
     answer(500);
     expect(await failure()).toMatchObject({ key: 'errHttp', param: '500' });
+  });
+});
+
+describe('analyse', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('does not count the whole of GitHub for an account that only has forks', async () => {
+    const user = { login: 'ana', created_at: '2024-01-01T00:00:00Z', type: 'User', avatar_url: '', name: null, bio: null, company: null, location: null, blog: null, followers: 0, public_repos: 1 };
+    const fork = { full_name: 'ana/linux', name: 'linux', fork: true, language: 'C', created_at: '2024-01-01T00:00:00Z', description: null, owner: { avatar_url: '', type: 'User' }, stargazers_count: 0, homepage: null };
+    vi.stubGlobal('fetch', vi.fn(async (url: string) =>
+      new Response(JSON.stringify(
+        url.includes('q=+author-date') ? { total_count: 9_000_000, items: [] }
+          : url.includes('/search/') ? { total_count: 0, items: [] }
+            : url.includes('/repos?') ? [fork]
+              : url.endsWith('/users/ana') ? user : [],
+      )),
+    ));
+    const a = await analyse({ owner: 'ana' });
+    expect(a.total).toBe(0);
+    expect(a.years).toEqual([]);
   });
 });
