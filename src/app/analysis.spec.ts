@@ -17,6 +17,13 @@ describe('parseTarget', () => {
     expect(parseTarget('github.com/orgs/angular/repositories')).toEqual({ owner: 'angular' });
   });
 
+  it('accepts the SSH address of a repository', () => {
+    expect(parseTarget('git@github.com:dropeo/Nexo.git')).toEqual({ owner: 'dropeo', repo: 'Nexo' });
+    expect(parseTarget('ssh://git@github.com/dropeo/Nexo.git')).toEqual({ owner: 'dropeo', repo: 'Nexo' });
+    expect(parseTarget('git@gitlab.com:dropeo/Nexo.git')).toBeNull();
+    expect(parseTarget('git@github.com:dropeo/..')).toBeNull();
+  });
+
   it('rejects anything that is not a GitHub user or repository', () => {
     for (const bad of ['', '   ', 'https://evil.com/dropeo', 'https://github.com.evil.com/x', 'gitlab.com/x', '-bad',
       'a--b', 'x'.repeat(40), 'https://github.com/dropeo/..', 'javascript:alert(1)', 'user/repo']) {

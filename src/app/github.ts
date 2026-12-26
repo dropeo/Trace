@@ -77,10 +77,12 @@ export class ApiError extends Error {
 const OWNER = /^[A-Za-z0-9](?:[A-Za-z0-9]|-(?=[A-Za-z0-9])){0,38}$/;
 const REPO = /^[A-Za-z0-9._-]{1,100}$/;
 
-/** Accepts "user", "@user", "github.com/orgs/name", "github.com/user/repo" or "https://github.com/user/repo(.git)". */
+/** Accepts "user", "@user", "github.com/orgs/name", "github.com/user/repo" or "https://github.com/user/repo(.git)", and the SSH address. */
 export function parseTarget(raw: string): Target | null {
   let s = raw.trim().replace(/^@/, '');
-  if (/^(https?:\/\/)?(www\.)?github\.com(\/|$)/i.test(s)) {
+  const ssh = /^(?:ssh:\/\/)?git@github\.com[:/](.+)$/i.exec(s);
+  if (ssh) s = ssh[1]; // what "git remote -v" prints
+  else if (/^(https?:\/\/)?(www\.)?github\.com(\/|$)/i.test(s)) {
     let url: URL;
     try {
       url = new URL(/^https?:/i.test(s) ? s : 'https://' + s);
