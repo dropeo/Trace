@@ -103,14 +103,21 @@ export function parseTarget(raw: string): Target | null {
   return { owner, repo: name };
 }
 
+const clock = (at: number) => new Date(at).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
+
 async function get<T>(path: string): Promise<T> {
   const res = await fetch(API + path, { headers: { Accept: 'application/vnd.github+json' }, signal: AbortSignal.timeout(TIMEOUT) });
   if (res.ok) return res.json();
   const reset = Number(res.headers.get('x-ratelimit-reset')) * 1000;
   if ((res.status === 403 || res.status === 429) && res.headers.get('x-ratelimit-remaining') === '0' && reset) {
-    throw new ApiError('errRate', new Date(reset).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' }));
+    throw new ApiError('errRate', clock(reset));
   }
-  if (res.status === 403 || res.status === 429) throw new ApiError('errPause');
+  if (res.status === 403 || res.status === 429) {
+    // the short-term limit says how many seconds to wait, which is often more than the minute errPause suggests
+    const pause = Number(res.headers.get('retry-after')) * 1000;
+    if (pause > 0) throw new ApiError('errRate', clock(Date.now() + pause));
+    throw new ApiError('errPause');
+  }
   // search answers 422 for a user that does not exist
   if (res.status === 404 || res.status === 422) throw new ApiError('errNotFound');
   if (res.status === 409) return [] as T; // empty repository

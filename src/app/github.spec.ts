@@ -21,6 +21,11 @@ describe('GitHub errors', () => {
     expect((await failure())?.key).toBe('errPause');
   });
 
+  it('says when to come back when GitHub asks for a pause of some minutes', async () => {
+    answer(403, { 'retry-after': '600', 'x-ratelimit-remaining': '7' });
+    expect(await failure()).toMatchObject({ key: 'errRate', param: expect.stringMatching(/\d/) });
+  });
+
   it('gives every request a time limit', async () => {
     answer(200, {}, { items: [] });
     await topUsers();
