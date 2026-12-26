@@ -179,22 +179,27 @@ export function toActivity(events: EventJson[]): Activity[] {
   return out.slice(0, 12);
 }
 interface SearchJson extends CommitJson { repository: { full_name: string } }
+interface Signature { name: string; date: string }
 interface CommitJson {
   sha: string;
   html_url: string;
   author: { login: string } | null;
-  commit: { message: string; author: { name: string; date: string } };
+  commit: { message: string; author: Signature | null; committer?: Signature | null };
   files?: { filename: string; additions: number; deletions: number }[];
 }
 
-const toCommit = (repo: string, c: CommitJson): Commit => ({
-  sha: c.sha,
-  repo,
-  author: c.author?.login ?? c.commit.author.name,
-  date: new Date(c.commit.author.date),
-  message: c.commit.message,
-  url: c.html_url,
-});
+/** GitHub may send a commit without an author; one without any date is dropped by newestFirst(). */
+function toCommit(repo: string, c: CommitJson): Commit {
+  const who = c.commit.author ?? c.commit.committer;
+  return {
+    sha: c.sha,
+    repo,
+    author: c.author?.login ?? who?.name ?? '?',
+    date: new Date(who?.date ?? NaN),
+    message: c.commit.message,
+    url: c.html_url,
+  };
+}
 
 const day = (d: Date) => d.toISOString().slice(0, 10);
 const newestFirst = (list: Commit[], now: Date) =>

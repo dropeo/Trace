@@ -53,4 +53,19 @@ describe('analyse', () => {
     expect(a.total).toBe(0);
     expect(a.years).toEqual([]);
   });
+
+  it('reads the other commits when one of them has no author', async () => {
+    const info = { full_name: 'a/b', name: 'b', fork: false, language: null, created_at: '2026-01-01T00:00:00Z', description: null, owner: { avatar_url: '', type: 'User' }, stargazers_count: 0, homepage: null };
+    const commit = (sha: string, author: unknown, committer: unknown = null) => ({ sha, html_url: '', author: null, commit: { message: 'm', author, committer } });
+    const by = { name: 'ana', date: '2026-02-01T00:00:00Z' };
+    vi.stubGlobal('fetch', vi.fn(async (url: string) =>
+      new Response(JSON.stringify(
+        url.includes('/search/') ? { total_count: 3 }
+          : url.includes('/commits?') ? [commit('1', by), commit('2', null, { ...by, name: 'bot' }), commit('3', null)]
+            : url.endsWith('/languages') ? {} : url.includes('/events') ? [] : info,
+      )),
+    ));
+    const a = await analyse({ owner: 'a', repo: 'b' });
+    expect(a.commits.map((c) => c.author)).toEqual(['ana', 'bot']);
+  });
 });
