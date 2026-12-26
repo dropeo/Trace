@@ -8,6 +8,7 @@ interface Driver {
   demo(): void;
   loading(): boolean;
   title(): string;
+  commits(): { sha: string }[];
   generate(): Promise<void>;
   skillPage(): number;
   report(): string;
@@ -73,5 +74,23 @@ describe('App', () => {
     release();
     await Promise.all([analysis, skills]);
     expect(app.skillPage()).toBe(-1);
+  });
+
+  it('keeps the commits of a result when the sample is opened while its files load', async () => {
+    let release = () => {};
+    const gate = new Promise<void>((r) => (release = r));
+    const commit = { sha: 'a1', html_url: '', author: null, commit: { message: 'm', author: { name: 'ana', date: '2024-02-01T00:00:00Z' } }, repository: { full_name: 'ana/x' } };
+    vi.stubGlobal('fetch', vi.fn(async (url: string) => {
+      if (url.includes('/commits/a1')) await gate;
+      return url.includes('/search/') ? new Response(JSON.stringify({ total_count: 1, items: [commit] })) : reply(url);
+    }));
+    const app = create();
+    const analysis = app.analyse('ana');
+    await vi.waitFor(() => expect(app.title()).toContain('ana'));
+    app.demo();
+    release();
+    await analysis;
+    await app.analyse('ana'); // from the cache
+    expect(app.commits().map((c) => c.sha)).toEqual(['a1']);
   });
 });

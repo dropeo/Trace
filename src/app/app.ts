@@ -236,6 +236,7 @@ export class App {
 
   protected demo() {
     this.run++;
+    this.key = ''; // file details still on their way must not save the sample commits under the last result
     this.error.set(null);
     this.loading.set(false);
     this.show(demoAnalysis());
