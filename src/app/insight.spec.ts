@@ -93,4 +93,10 @@ describe('insight', () => {
     expect(names({ C: 2, 'C++': 1 })).toEqual(expect.arrayContaining(['c-demo', 'cpp-demo']));
     expect(names({ 'C#': 1 })).toContain('csharp-demo');
   });
+
+  it('names the guides of two repositories with the same name apart', () => {
+    const list = ['ana/site', 'bia/site'].flatMap((repo) => ['01', '02', '03'].map((n) => c('2026-01-' + n, 'm', [], repo)));
+    const guides = skills({ ...d, descriptions: {} }, list).map((k) => k.name).filter((n) => n.startsWith('site-guide'));
+    expect(guides).toEqual(['site-guide', 'site-guide-2']);
+  });
 });

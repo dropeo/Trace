@@ -426,7 +426,17 @@ export function skills(d: Analysis, commits: Commit[]): Skill[] {
       ])}\n`,
     });
   }
-  return out;
+  return unique(out);
+}
+
+/** The name is the skill's folder: a second one with the same name would overwrite the first. */
+function unique(list: Skill[]): Skill[] {
+  const seen = new Map<string, number>();
+  return list.map((k) => {
+    const n = (seen.get(k.name) ?? 0) + 1;
+    seen.set(k.name, n);
+    return n === 1 ? k : { ...k, name: `${k.name}-${n}` };
+  });
 }
 
 export const skillText = (s: Skill) => frontmatter(s.name, s.description) + s.body;
