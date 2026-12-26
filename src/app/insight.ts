@@ -265,7 +265,10 @@ export interface Skill {
   body: string;
 }
 
-const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'skill';
+const slug = (s: string) =>
+  s.toLowerCase()
+    .replace(/\+\+/g, 'pp').replace(/#/g, 'sharp') // C, C++ and C# are three languages: cpp and csharp
+    .replace(/[^a-z0-9]+/g, '-').slice(0, 40).replace(/^-|-$/g, '') || 'skill';
 const md = (s: string) => s.replace(/[`\r\n]/g, ' ').trim(); // text from GitHub never breaks out of a line or code span
 const list = (items: string[]) => items.map((i) => `- ${i}`).join('\n');
 

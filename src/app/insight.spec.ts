@@ -87,4 +87,10 @@ describe('insight', () => {
     expect(language('fix: corrige total', 'fix: ajusta margem', 'fix: atualiza logo')).toBe('Portuguese');
     expect(language('fix: do not pay for no reason', 'remove the old menu', 'no longer needed, so do it with care')).toBe('English');
   });
+
+  it('names the skills of C, C++ and C# apart', () => {
+    const names = (bytes: Record<string, number>) => skills({ ...d, bytes }, d.commits).map((k) => k.name);
+    expect(names({ C: 2, 'C++': 1 })).toEqual(expect.arrayContaining(['c-demo', 'cpp-demo']));
+    expect(names({ 'C#': 1 })).toContain('csharp-demo');
+  });
 });
