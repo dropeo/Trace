@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { demoAnalysis } from './demo';
 import { Commit, safeLink, toActivity } from './github';
-import { coChanges, commitStyle, rhythm, role, skills, skillText, strengths } from './insight';
+import { coChanges, commitStyle, frameworks, rhythm, role, skills, skillText, strengths } from './insight';
 
 const c = (date: string, message: string, files: string[] = [], repo = 'a/b'): Commit => ({
   sha: date, repo, author: 'x', date: new Date(date), message, url: '',
@@ -98,5 +98,10 @@ describe('insight', () => {
     const list = ['ana/site', 'bia/site'].flatMap((repo) => ['01', '02', '03'].map((n) => c('2026-01-' + n, 'm', [], repo)));
     const guides = skills({ ...d, descriptions: {} }, list).map((k) => k.name).filter((n) => n.startsWith('site-guide'));
     expect(guides).toEqual(['site-guide', 'site-guide-2']);
+  });
+
+  it('recognises the current name of the Docker Compose file', () => {
+    for (const p of ['compose.yaml', 'deploy/compose.prod.yml', 'docker-compose.yml']) expect(frameworks([c('1', 'm', [p])]), p).toContain('Docker Compose');
+    expect(frameworks([c('1', 'm', ['src/compose.ts'])])).not.toContain('Docker Compose');
   });
 });

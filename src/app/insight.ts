@@ -21,7 +21,7 @@ const LANG_AREA: Record<string, Area[]> = {
 
 // Case matters: Latest.java and contest.kt are not tests
 const TEST_PATH = /(^|\/)([Tt]ests?|__tests__|[Ss]pec|e2e|cypress|playwright)\/|\.(spec|test)\.\w+$|(^|\/)test_[^/]+\.py$|Tests?\.(java|kt|cs)$/;
-const OPS_PATH = /(^|\/)(\.github\/workflows|\.circleci|k8s|kubernetes|helm|terraform|ansible|deploy|infra)\/|(^|\/)(Dockerfile|docker-compose[^/]*|Makefile|Jenkinsfile|\.gitlab-ci\.yml|vercel\.json|netlify\.toml|nginx\.conf)$|\.tf$/i;
+const OPS_PATH = /(^|\/)(\.github\/workflows|\.circleci|k8s|kubernetes|helm|terraform|ansible|deploy|infra)\/|(^|\/)(Dockerfile|docker-compose[^/]*|compose(\.[\w-]+)*\.ya?ml|Makefile|Jenkinsfile|\.gitlab-ci\.yml|vercel\.json|netlify\.toml|nginx\.conf)$|\.tf$/i;
 
 const PATH_AREA: [RegExp, Area][] = [
   [TEST_PATH, 'testing'],
@@ -57,7 +57,7 @@ const FRAMEWORKS: [RegExp, string][] = [
   [/(^|\/)nuxt\.config\./, 'Nuxt'], [/(^|\/)svelte\.config\./, 'SvelteKit'], [/(^|\/)tailwind\.config\./, 'Tailwind'],
   [/(^|\/)pom\.xml$/, 'Maven'], [/(^|\/)build\.gradle(\.kts)?$/, 'Gradle'], [/(^|\/)package\.json$/, 'npm'],
   [/(^|\/)(requirements\.txt|pyproject\.toml)$/, 'Python packaging'], [/(^|\/)Cargo\.toml$/, 'Cargo'],
-  [/(^|\/)go\.mod$/, 'Go modules'], [/(^|\/)Dockerfile$/, 'Docker'], [/(^|\/)docker-compose[^/]*$/, 'Docker Compose'],
+  [/(^|\/)go\.mod$/, 'Go modules'], [/(^|\/)Dockerfile$/, 'Docker'], [/(^|\/)(docker-compose[^/]*|compose(\.[\w-]+)*\.ya?ml)$/, 'Docker Compose'],
   [/(^|\/)\.github\/workflows\//, 'GitHub Actions'], [/(^|\/)manage\.py$/, 'Django'], [/\.ipynb$/, 'Jupyter'],
   [/(^|\/)vercel\.json$/, 'Vercel'], [/\.tf$/, 'Terraform'], [/(^|\/)pubspec\.yaml$/, 'Flutter'],
 ];
