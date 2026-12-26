@@ -81,4 +81,10 @@ describe('insight', () => {
     expect(areas('src/assets/logo.svg')).not.toContain('games');
     expect(areas('Assets/Player/Move.cs')).toContain('games');
   });
+
+  it('tells the language from the message, not from the prefix or from words both languages have', () => {
+    const language = (...m: string[]) => commitStyle(m.map((x, i) => c('2026-01-0' + (i + 1), x))).language;
+    expect(language('fix: corrige total', 'fix: ajusta margem', 'fix: atualiza logo')).toBe('Portuguese');
+    expect(language('fix: do not pay for no reason', 'remove the old menu', 'no longer needed, so do it with care')).toBe('English');
+  });
 });

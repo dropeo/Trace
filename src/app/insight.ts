@@ -205,8 +205,9 @@ export function rhythm(commits: Commit[], now = new Date()): Rhythm {
 // ---------- commit style ----------
 
 const CONVENTIONAL = /^(feat|fix|chore|docs|refactor|tests?|perf|ci|build|style|revert)(\([^)]*\))?!?:\s/i;
-const PT = /\b(de|da|do|para|com|ao|na|no|nos|corrige|adiciona|ajusta|melhora|remove|atualiza|cria)\b/i;
-const EN = /\b(the|to|for|with|of|add|adds|fix|fixes|update|remove|use|make|move|improve|support)\b/i;
+// Only words that tell the two languages apart: "no", "do" and "remove" exist in both
+const PT = /\b(de|da|para|com|ao|na|nos|corrige|adiciona|ajusta|melhora|atualiza|cria)\b/i;
+const EN = /\b(the|to|for|with|of|add|adds|fix|fixes|update|use|make|move|improve|support)\b/i;
 
 export interface Style {
   subjects: string[];
@@ -233,8 +234,9 @@ export function commitStyle(commits: Commit[]): Style {
   const own = commits.filter((c) => !/^Merge (pull request|branch|remote)/.test(c.message));
   const subjects = own.map((c) => firstLine(c.message).trim()).filter(Boolean);
   const conv = subjects.filter((s) => CONVENTIONAL.test(s));
-  const pt = subjects.filter((s) => PT.test(s)).length;
-  const en = subjects.filter((s) => EN.test(s)).length;
+  const texts = subjects.map((s) => s.replace(CONVENTIONAL, '')); // the "fix:" prefix is English in every language
+  const pt = texts.filter((s) => PT.test(s)).length;
+  const en = texts.filter((s) => EN.test(s)).length;
   const avgLength = subjects.length ? Math.round(subjects.reduce((s, x) => s + x.length, 0) / subjects.length) : 0;
   const byLen = [...new Set(subjects)].sort((a, b) => Math.abs(a.length - avgLength) - Math.abs(b.length - avgLength));
   const detailed = own.filter((c) => c.files?.length);
@@ -339,7 +341,7 @@ export function skills(d: Analysis, commits: Commit[]): Skill[] {
     const pairs = coChanges(detailed);
     const fw = frameworks(rc, d.descriptions?.[repo] ?? '');
     const words = topWords(
-      rc.flatMap((c) => firstLine(c.message).toLowerCase().replace(CONVENTIONAL, '').match(/\p{L}{4,}/gu) ?? []).filter((w) => !PT.test(w) && !EN.test(w)),
+      rc.flatMap((c) => firstLine(c.message).toLowerCase().replace(CONVENTIONAL, '').match(/\p{L}{4,}/gu) ?? []).filter((w) => w !== 'remove' && !PT.test(w) && !EN.test(w)),
       8,
     );
     const lang = d.languages[repo];
