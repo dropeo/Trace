@@ -42,14 +42,20 @@ export class Ranking {
   private timer?: ReturnType<typeof setInterval>;
 
   constructor() {
-    inject(DestroyRef).onDestroy(() => clearInterval(this.timer));
+    const shown = () => !document.hidden && this.timer && this.load();
+    document.addEventListener('visibilitychange', shown);
+    inject(DestroyRef).onDestroy(() => {
+      clearInterval(this.timer);
+      document.removeEventListener('visibilitychange', shown);
+    });
   }
 
   protected toggled(e: Event) {
     clearInterval(this.timer);
+    this.timer = undefined;
     if (!(e.target as HTMLDetailsElement).open) return;
     this.load();
-    this.timer = setInterval(() => this.load(), EVERY);
+    this.timer = setInterval(() => !document.hidden && this.load(), EVERY);
   }
 
   private async load() {
