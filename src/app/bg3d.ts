@@ -49,12 +49,15 @@ export class Bg3d {
           ctx.fill();
         }
       };
-      const loop = () => {
-        ty += 0.0025;
-        rx += (tx - rx) * 0.04;
-        ry += (ty - ry) * 0.04;
-        draw();
+      let last = 0;
+      const loop = (now = performance.now()) => {
         frame = requestAnimationFrame(loop);
+        if (now - last < 30) return; // about 30 frames a second: it turns slowly, and every frame redraws the blur of the cards above
+        last = now;
+        ty += 0.005;
+        rx += (tx - rx) * 0.08;
+        ry += (ty - ry) * 0.08;
+        draw();
       };
       const move = (e: PointerEvent) => {
         tx = 0.5 + (e.clientY / h - 0.5) * 0.8;
