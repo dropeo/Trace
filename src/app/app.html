@@ -171,7 +171,7 @@
             @for (e of d.events; track $index) {
               <li>
                 <span class="ev-k" [attr.data-k]="e.kind"></span>
-                <span class="ev-t">{{ tk('ev_' + e.kind, { n: e.n, text: e.text, repo: e.repo, actor: e.actor }) }}</span>
+                <span class="ev-t">{{ tk('ev_' + (e.kind === 'push' && !e.n ? 'pushed' : e.kind), { n: e.n, text: e.text, repo: e.repo, actor: e.actor }) }}</span>
                 <time class="muted" [attr.datetime]="e.date.toISOString()">{{ fmt(e.date, 'dateTime') }}</time>
               </li>
             }

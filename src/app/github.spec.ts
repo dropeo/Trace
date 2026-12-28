@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { analyse, ApiError, topUsers } from './github';
+import { analyse, ApiError, toActivity, topUsers } from './github';
 
 const answer = (status: number, headers: Record<string, string> = {}, body: unknown = {}) =>
   vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify(body), { status, headers })));
@@ -72,5 +72,15 @@ describe('analyse', () => {
     ));
     const a = await analyse({ owner: 'a', repo: 'b' });
     expect(a.commits.map((c) => c.author)).toEqual(['ana', 'bot']);
+  });
+});
+
+describe('toActivity', () => {
+  const event = (type: string, payload: object) => ({ type, created_at: '2026-02-01T00:00:00Z', actor: { login: 'ana' }, repo: { name: 'ana/x' }, payload });
+
+  it('does not make up the size of a push, which GitHub no longer sends', () => {
+    const [bare, old] = toActivity([event('PushEvent', { ref: 'refs/heads/main' }), event('PushEvent', { ref: 'refs/heads/main', size: 3 })]);
+    expect(bare).toMatchObject({ kind: 'push', n: 0, text: 'main' });
+    expect(old.n).toBe(3);
   });
 });

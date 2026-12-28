@@ -56,7 +56,7 @@ export interface Activity {
   actor: string;
   repo: string;
   date: Date;
-  n: number; // commits in a push
+  n: number; // commits in a push; 0 when GitHub does not say
   text: string; // branch, tag, release or pull request / issue title
 }
 
@@ -172,7 +172,7 @@ export function toActivity(events: EventJson[]): Activity[] {
     const base = { actor: e.actor.login, repo: e.repo.name, date: new Date(e.created_at), n: 0, text: '' };
     const ref = p.ref ?? '';
     const pr = p.pull_request;
-    if (e.type === 'PushEvent') out.push({ ...base, kind: 'push', n: p.size ?? p.commits?.length ?? 1, text: ref.replace(/^refs\/heads\//, '') });
+    if (e.type === 'PushEvent') out.push({ ...base, kind: 'push', n: p.size ?? p.commits?.length ?? 0, text: ref.replace(/^refs\/heads\//, '') });
     else if (e.type === 'CreateEvent' && p.ref_type === 'repository') out.push({ ...base, kind: 'repo' });
     else if (e.type === 'CreateEvent' && (p.ref_type === 'branch' || p.ref_type === 'tag')) out.push({ ...base, kind: p.ref_type, text: ref });
     else if (e.type === 'ReleaseEvent' && p.release) out.push({ ...base, kind: 'release', text: p.release.name || p.release.tag_name });
