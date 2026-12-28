@@ -5,6 +5,7 @@ import { write } from './storage';
 
 const KEY = 'trace-ranking';
 const EVERY = 5 * 60_000; // refreshed every 5 minutes while open; one search request each time
+const FRESH = EVERY - 10_000; // timers are not exact: a list that is due must not pass for a fresh one
 
 /** Top 100 accounts on GitHub; clicking one analyses it. */
 @Component({
@@ -61,14 +62,15 @@ export class Ranking {
   private async load() {
     try {
       const saved = JSON.parse(sessionStorage.getItem(KEY) ?? 'null') as { at: number; list: Ranked[] } | null;
-      if (saved && Date.now() - saved.at < EVERY) return this.set(saved.at, saved.list);
+      if (saved && Date.now() - saved.at < FRESH) return this.set(saved.at, saved.list);
     } catch {
       /* a broken cache just means asking GitHub again */
     }
+    const at = Date.now(); // when it was asked for: counted from the answer, the next refresh always came too early and was skipped
     try {
       const list = await topUsers();
-      write('sessionStorage', KEY, JSON.stringify({ at: Date.now(), list })); // a full quota must not hide a list that arrived
-      this.set(Date.now(), list);
+      write('sessionStorage', KEY, JSON.stringify({ at, list })); // a full quota must not hide a list that arrived
+      this.set(at, list);
     } catch {
       this.failed.set(true); // the search quota is shared with analyses; the next refresh tries again
     }
