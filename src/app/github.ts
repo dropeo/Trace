@@ -136,7 +136,7 @@ interface EventJson {
   type: string; created_at: string; actor: { login: string }; repo: { name: string };
   payload?: {
     action?: string; ref?: string | null; ref_type?: string; size?: number; commits?: unknown[];
-    release?: { name: string | null; tag_name: string }; pull_request?: { title: string; merged?: boolean };
+    release?: { name: string | null; tag_name: string }; number?: number; pull_request?: { title?: string; merged?: boolean };
     issue?: { title: string };
   };
 }
@@ -176,8 +176,9 @@ export function toActivity(events: EventJson[]): Activity[] {
     else if (e.type === 'CreateEvent' && p.ref_type === 'repository') out.push({ ...base, kind: 'repo' });
     else if (e.type === 'CreateEvent' && (p.ref_type === 'branch' || p.ref_type === 'tag')) out.push({ ...base, kind: p.ref_type, text: ref });
     else if (e.type === 'ReleaseEvent' && p.release) out.push({ ...base, kind: 'release', text: p.release.name || p.release.tag_name });
-    else if (e.type === 'PullRequestEvent' && pr && (p.action === 'opened' || (p.action === 'closed' && pr.merged)))
-      out.push({ ...base, kind: p.action === 'opened' ? 'prOpen' : 'prMerged', text: pr.title });
+    // a merge has an action of its own now, and the title may be missing: the number still says which one it was
+    else if (e.type === 'PullRequestEvent' && (p.action === 'opened' || p.action === 'merged' || (p.action === 'closed' && pr?.merged)))
+      out.push({ ...base, kind: p.action === 'opened' ? 'prOpen' : 'prMerged', text: pr?.title ?? (p.number ? `#${p.number}` : '') });
     else if (e.type === 'IssuesEvent' && p.action === 'opened' && p.issue) out.push({ ...base, kind: 'issue', text: p.issue.title });
     else if (e.type === 'WatchEvent') out.push({ ...base, kind: 'star' });
     else if (e.type === 'ForkEvent') out.push({ ...base, kind: 'fork' });

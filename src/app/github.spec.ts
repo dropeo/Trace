@@ -83,4 +83,10 @@ describe('toActivity', () => {
     expect(bare).toMatchObject({ kind: 'push', n: 0, text: 'main' });
     expect(old.n).toBe(3);
   });
+
+  it('shows merged pull requests, by number when the title is missing', () => {
+    const pr = (action: string, pull_request: object) => event('PullRequestEvent', { action, number: 7, pull_request });
+    const list = toActivity([pr('merged', {}), pr('closed', { title: 'Old', merged: true }), pr('closed', {}), pr('opened', {})]);
+    expect(list.map((e) => [e.kind, e.text])).toEqual([['prMerged', '#7'], ['prMerged', 'Old'], ['prOpen', '#7']]);
+  });
 });
