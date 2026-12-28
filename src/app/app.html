@@ -147,7 +147,7 @@
       <details class="card sec" open>
         <summary><h3 class="lbl">{{ t('secRhythm') }}</h3><span class="hatch"></span><span class="info" tabindex="0" [attr.aria-label]="t('rhythmNote')" (click)="$event.preventDefault()">i<span class="tip" role="tooltip">{{ t('rhythmNote') }}</span></span><span class="tg" aria-hidden="true"></span></summary>
         @if (rhythm(); as r) {
-          <div class="punch" role="img" [attr.aria-label]="t('rhythmPeak', { h: r.peakHour, d: weekdays()[r.peakDay] })">
+          <div class="punch" role="img" [attr.aria-label]="r.activeDays ? t('rhythmPeak', { h: r.peakHour, d: weekdays()[r.peakDay] }) : t('noCommits')">
             @for (row of r.grid; track $index; let wd = $index) {
               <span class="pd">{{ weekdays()[wd] }}</span>
               @for (n of row; track $index) { <i [style.--s]="r.max ? n / r.max : 0" [class.z]="!n"></i> }
@@ -158,7 +158,7 @@
           <div class="facts">
             <div><b>{{ r.longest }}</b><span>{{ t('rStreak') }}</span></div>
             <div><b>{{ r.current }}</b><span>{{ t('rCurrent') }}</span></div>
-            <div><b>{{ r.peakHour }}h</b><span>{{ t('rPeak') }}</span></div>
+            <div><b>{{ r.activeDays ? r.peakHour + 'h' : '—' }}</b><span>{{ t('rPeak') }}</span></div>
             <div><b>{{ r.weekend }}%</b><span>{{ t('rWeekend') }}</span></div>
           </div>
         }

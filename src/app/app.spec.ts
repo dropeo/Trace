@@ -57,6 +57,16 @@ describe('App', () => {
     expect(app.report()).toMatch(/TypeScript \d+%/);
   });
 
+  it('shows no peak hour for an account without commits', async () => {
+    vi.stubGlobal('fetch', vi.fn(async (url: string) => reply(url)));
+    const fixture = TestBed.createComponent(App);
+    await (fixture.componentInstance as unknown as Driver).analyse('ana');
+    fixture.detectChanges();
+    const page = fixture.nativeElement as HTMLElement;
+    expect(page.querySelector('.facts')?.textContent).not.toContain('0h');
+    expect(page.querySelector('.punch')?.getAttribute('aria-label')).not.toContain('0h');
+  });
+
   it('does not open skills on a result that replaced the one they were asked for', async () => {
     let release = () => {};
     const gate = new Promise<void>((r) => (release = r));
