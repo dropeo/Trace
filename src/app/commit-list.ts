@@ -8,7 +8,7 @@ import { fmt, t } from './i18n';
   selector: 'app-commit-list',
   template: `
     <ul class="commits" [class.scroll]="scroll()">
-      @for (c of shown(); track c.repo + c.sha) {
+      @for (c of shown(); track id(c)) {
         <li>
           <div class="c-head">
             <span class="dot" [style.background]="colors().get(c.author) ?? '#8b8b93'"></span>
@@ -24,11 +24,11 @@ import { fmt, t } from './i18n';
             }
           </p>
           @if (c.files) {
-            <button class="link" (click)="toggle(c)" [attr.aria-expanded]="open() === c.sha">
+            <button class="link" (click)="toggle(c)" [attr.aria-expanded]="open() === id(c)">
               {{ c.files.length }} {{ c.files.length === 1 ? t('file') : t('filesN') }}
               · <span class="add">+{{ sum(c, 'additions') }}</span> <span class="del">−{{ sum(c, 'deletions') }}</span>
             </button>
-            @if (open() === c.sha) {
+            @if (open() === id(c)) {
               <ul class="files">
                 @for (f of c.files; track f.path) {
                   <li><code>{{ f.path }}</code> <span class="add">+{{ f.additions }}</span> <span class="del">−{{ f.deletions }}</span></li>
@@ -36,7 +36,7 @@ import { fmt, t } from './i18n';
               </ul>
             }
           } @else {
-            <button class="link" (click)="open.set(c.sha); load.emit(c)">{{ t('seeChanges') }}</button>
+            <button class="link" (click)="open.set(id(c)); load.emit(c)">{{ t('seeChanges') }}</button>
           }
         </li>
       } @empty {
@@ -64,9 +64,11 @@ export class CommitList {
   protected readonly fmt = fmt;
   protected readonly firstLine = firstLine;
 
+  /** A fork has the same commits, with the same sha: only the repository tells them apart. */
+  protected id = (c: Commit) => c.repo + c.sha;
   protected safeUrl = (u: string) => u.startsWith('https://github.com/');
   protected sum = (c: Commit, k: 'additions' | 'deletions') => (c.files ?? []).reduce((s, f) => s + f[k], 0);
   protected toggle(c: Commit) {
-    this.open.set(this.open() === c.sha ? null : c.sha);
+    this.open.set(this.open() === this.id(c) ? null : this.id(c));
   }
 }
