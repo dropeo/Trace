@@ -1,6 +1,6 @@
 import { Component, DestroyRef, inject, output, signal } from '@angular/core';
 import { Ranked, topUsers } from './github';
-import { t } from './i18n';
+import { fmt, t } from './i18n';
 import { write } from './storage';
 
 const KEY = 'trace-ranking';
@@ -18,7 +18,7 @@ const FRESH = EVERY - 10_000; // timers are not exact: a list that is due must n
         <span class="tg" aria-hidden="true"></span>
       </summary>
       @if (failed() && !list().length) { <p class="muted note">{{ t('rankingFail') }}</p> }
-      @if (at(); as when) { <p class="muted note">{{ t('rankingAt', { time: when }) }}</p> }
+      @if (at(); as when) { <p class="muted note">{{ t('rankingAt', { time: fmt(when, 'time') }) }}</p> }
       <ol class="rank-list">
         @for (u of list(); track u.login; let i = $index) {
           <li>
@@ -36,9 +36,10 @@ const FRESH = EVERY - 10_000; // timers are not exact: a list that is due must n
 })
 export class Ranking {
   protected readonly t = t;
+  protected readonly fmt = fmt;
   readonly pick = output<string>();
   protected readonly list = signal<Ranked[]>([]);
-  protected readonly at = signal('');
+  protected readonly at = signal<Date | null>(null);
   protected readonly failed = signal(false);
   private timer?: ReturnType<typeof setInterval>;
 
@@ -79,6 +80,6 @@ export class Ranking {
   private set(at: number, list: Ranked[]) {
     this.failed.set(false);
     this.list.set(list);
-    this.at.set(new Date(at).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' }));
+    this.at.set(new Date(at));
   }
 }
