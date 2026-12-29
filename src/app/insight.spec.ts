@@ -111,4 +111,14 @@ describe('insight', () => {
     const d2 = { ...d, demo: false, commits: list, languages: { 'a/b': 'TypeScript' } };
     for (const k of skills(d2, list)) expect(k.body).not.toMatch(/^# Ignore/m);
   });
+
+  it('does not take a .csproj file for security work', () => {
+    const areas = (file: string) => {
+      const list = [c('2026-01-01', 'x', [file])];
+      return strengths({ ...d, commits: list, languages: {}, ownRepos: {}, descriptions: {} }, list).map((s) => s.area);
+    };
+    expect(areas('src/App.csproj')).not.toContain('security');
+    expect(areas('config/cors.ts')).toContain('security');
+    expect(areas('src/csp-header.ts')).toContain('security');
+  });
 });

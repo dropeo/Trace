@@ -32,7 +32,7 @@ const PATH_AREA: [RegExp, Area][] = [
   [/(^|\/)(ml|training|inference|llm|prompts?|agents?)\/|\.(pt|onnx|h5|safetensors)$/i, 'ai'],
   [/(^|\/)(android|ios)\/|\.(swift|kt|dart)$/i, 'mobile'],
   [/(^|\/)(kernel|drivers?|arch|firmware)\/|\.(c|h|cpp|hpp|cc|rs|s|asm)$/i, 'systems'],
-  [/(^|\/)(auth|security|crypto)\/|csp|cors|jwt|oauth|sanitiz/i, 'security'],
+  [/(^|\/)(auth|security|crypto)\/|(^|[^a-z])(csp|cors)([^a-z]|$)|jwt|oauth|sanitiz/i, 'security'],
   [/\.(md|mdx|rst|adoc)$|(^|\/)docs?\//i, 'docs'],
   [/(^|\/)(Assets|Scenes)\//, 'games'], // Unity's folders; a lowercase assets/ is any website's
   [/(^|\/)shaders\/|\.(unity|gd|tscn|shader|glsl)$/i, 'games'],
