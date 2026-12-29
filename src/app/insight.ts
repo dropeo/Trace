@@ -375,7 +375,7 @@ export function skills(d: Analysis, commits: Commit[]): Skill[] {
       `${l} is ${share(w, total)}% of ${d.bytes ? 'the code' : "this person's work"}${repos.length ? `, in ${repos.map((r) => `\`${md(r)}\``).join(', ')}` : ''}.`,
       fw.length ? `Stay with the tooling already used: ${fw.join(', ')}. Do not add a new framework for something these cover.` : '',
       exts.length ? `File types touched most: ${exts.join(', ')}.` : '',
-      tests.length ? `Test files are named like \`${tests.join('`, `')}\`; follow that pattern.` : '',
+      tests.length ? `Test files are named like ${tests.map((x) => `\`${md(x)}\``).join(', ')}; follow that pattern.` : '',
       'Match the surrounding code: naming, folder layout and error handling already in the repository win over general preferences.',
     ].filter(Boolean);
     out.push({
