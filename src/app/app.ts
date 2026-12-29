@@ -140,6 +140,7 @@ export class App {
     return Array.from({ length: Math.min(SKILLS_SHOWN, all.length) }, (_, i) => all[(start + i) % all.length]);
   });
   protected readonly copied = signal('');
+  private copiedTimer?: ReturnType<typeof setTimeout>;
   protected readonly skillText = skillText;
 
   private readonly cache = new Map<string, { data: Analysis; commits: Commit[] }>(); // re-opening a result costs no request
@@ -179,7 +180,8 @@ export class App {
     try {
       await navigator.clipboard.writeText(text);
       this.copied.set(id);
-      setTimeout(() => this.copied() === id && this.copied.set(''), 1800);
+      clearTimeout(this.copiedTimer); // copying again starts the time again
+      this.copiedTimer = setTimeout(() => this.copied.set(''), 1800);
     } catch {
       this.copied.set('');
     }
