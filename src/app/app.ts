@@ -151,6 +151,8 @@ export class App {
 
   constructor() {
     effect(() => (document.documentElement.dataset['theme'] = this.theme()));
+    // several analyses in several tabs: the tab says which one it holds
+    effect(() => (document.title = `${this.title() || t('heading')} · Trace`));
     this.countdown();
     // a shared link (?u=user or ?u=user/repo) opens straight on that analysis
     afterNextRender(() => {
