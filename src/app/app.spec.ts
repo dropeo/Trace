@@ -103,4 +103,22 @@ describe('App', () => {
     await app.analyse('ana'); // from the cache
     expect(app.commits().map((c) => c.sha)).toEqual(['a1']);
   });
+
+  it('asks GitHub once for the files of a commit that two parts of the page want', async () => {
+    let release = () => {};
+    const gate = new Promise<void>((r) => (release = r));
+    const commit = { sha: 'a1', html_url: '', author: null, commit: { message: 'm', author: { name: 'ana', date: '2024-02-01T00:00:00Z' } }, repository: { full_name: 'ana/x' } };
+    const ask = vi.fn(async (url: string) => {
+      if (url.includes('/commits/a1')) await gate;
+      return url.includes('/search/') ? new Response(JSON.stringify({ total_count: 1, items: [commit] })) : reply(url);
+    });
+    vi.stubGlobal('fetch', ask);
+    const app = create();
+    const analysis = app.analyse('ana');
+    await vi.waitFor(() => expect(app.title()).toContain('ana'));
+    const skills = app.generate();
+    release();
+    await Promise.all([analysis, skills]);
+    expect(ask.mock.calls.filter(([url]) => url.includes('/commits/a1'))).toHaveLength(1);
+  });
 });

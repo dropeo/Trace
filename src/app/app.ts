@@ -6,7 +6,7 @@ import { CommitList } from './commit-list';
 import { secondsLeft } from './cooldown';
 import { demoAnalysis } from './demo';
 import { Donut } from './donut';
-import { Analysis, analyse, ApiError, Commit, DAYS, loadFiles, parseTarget } from './github';
+import { Analysis, analyse, ApiError, Commit, DAYS, FileChange, loadFiles, parseTarget } from './github';
 import { Heatmap } from './heatmap';
 import { commitStyle, rhythm, role, skills, skillText, strengths } from './insight';
 import { Ranking } from './ranking';
@@ -143,6 +143,7 @@ export class App {
   protected readonly skillText = skillText;
 
   private readonly cache = new Map<string, { data: Analysis; commits: Commit[] }>(); // re-opening a result costs no request
+  private readonly asking = new Map<string, Promise<FileChange[]>>(); // file requests on their way
   private key = '';
   private run = 0;
   private tick?: ReturnType<typeof setInterval>;
@@ -312,7 +313,11 @@ export class App {
   /** quiet: background prefetch; a failure there just leaves the "see changes" button. */
   protected async details(c: Commit, quiet = false) {
     try {
-      const files = await loadFiles(c);
+      // The first skills and the page itself may want the same commit: one request serves both
+      const id = c.repo + c.sha;
+      const asked = this.asking.get(id) ?? loadFiles(c).finally(() => this.asking.delete(id));
+      this.asking.set(id, asked);
+      const files = await asked;
       this.commits.update((list) => list.map((x) => (x.sha === c.sha && x.repo === c.repo ? { ...x, files } : x)));
       const hit = this.cache.get(this.key);
       if (hit) hit.commits = this.commits();
