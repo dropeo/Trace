@@ -6,5 +6,6 @@
   } catch {
     /* storage blocked: follow the system */
   }
+  if (theme !== 'dark' && theme !== 'light') theme = null; // anything else has no colours
   document.documentElement.dataset.theme = theme ?? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
 })();

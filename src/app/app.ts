@@ -45,7 +45,7 @@ export class App {
   protected readonly pathMode = signal<'folder' | 'file'>('folder');
   protected readonly day = signal<Date | null>(null);
   protected readonly theme = signal(
-    read('localStorage', THEME_KEY) ?? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'),
+    ['dark', 'light'].find((x) => x === read('localStorage', THEME_KEY)) ?? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'),
   );
   /** Seconds until the next GitHub lookup is allowed (one per minute, kept across reloads). */
   protected readonly wait = signal(0);
