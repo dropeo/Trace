@@ -7,7 +7,7 @@ import { t } from './i18n';
   selector: 'app-bar-list',
   template: `
     @for (b of items(); track b.label) {
-      <div class="bar-row" [attr.aria-label]="b.label + ': ' + b.value">
+      <div class="bar-row" role="img" [attr.aria-label]="b.label + ': ' + b.value">
         <span class="bar-label" [title]="b.label">{{ b.label }}</span>
         <span class="bar-track"><span class="bar-fill" [style.width.%]="(b.value / max()) * 100" [style.background]="b.color ?? 'var(--accent)'"></span></span>
         <span class="bar-value">{{ b.value }}</span>
