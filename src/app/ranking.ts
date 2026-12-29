@@ -62,7 +62,7 @@ export class Ranking {
   private async load() {
     try {
       const saved = JSON.parse(sessionStorage.getItem(KEY) ?? 'null') as { at: number; list: Ranked[] } | null;
-      if (saved && Date.now() - saved.at < FRESH) return this.set(saved.at, saved.list);
+      if (saved && Array.isArray(saved.list) && Date.now() - saved.at < FRESH) return this.set(saved.at, saved.list);
     } catch {
       /* a broken cache just means asking GitHub again */
     }

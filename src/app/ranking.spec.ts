@@ -30,4 +30,15 @@ describe('Ranking', () => {
     expect(ask).toHaveBeenCalledTimes(3);
     ranking.toggled({ target: { open: false } });
   });
+
+  it('asks GitHub again when the saved list is damaged', async () => {
+    sessionStorage.setItem('trace-ranking', JSON.stringify({ at: Date.now() }));
+    const ask = vi.fn(async () => new Response(JSON.stringify({ items: [] })));
+    vi.stubGlobal('fetch', ask);
+    const ranking = TestBed.createComponent(Ranking).componentInstance as unknown as { toggled(e: unknown): void };
+    ranking.toggled({ target: { open: true } });
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(ask).toHaveBeenCalledTimes(1);
+    ranking.toggled({ target: { open: false } });
+  });
 });
