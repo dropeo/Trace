@@ -2,14 +2,14 @@
 <header class="top wrap">
   <div class="brand"><span class="logo" aria-hidden="true"></span> Trace</div>
   <div class="top-right">
-    <span class="muted tz" [title]="t('tzTitle')">🕑 {{ tz }}</span>
+    <span class="muted tz" [title]="t('tzTitle')"><app-icon name="clock" /> {{ tz }}</span>
     <div class="lang" role="group" aria-label="Language">
       <button [class.on]="lang() === 'pt'" [attr.aria-pressed]="lang() === 'pt'" (click)="setLang('pt')">PT</button>
       <span aria-hidden="true">|</span>
       <button [class.on]="lang() === 'en'" [attr.aria-pressed]="lang() === 'en'" (click)="setLang('en')">EN</button>
     </div>
     <button class="ghost icon" (click)="toggleTheme()" [attr.aria-label]="theme() === 'dark' ? t('toLight') : t('toDark')">
-      {{ theme() === 'dark' ? '☀' : '☾' }}
+      <app-icon [name]="theme() === 'dark' ? 'sun' : 'moon'" [size]="16" />
     </button>
   </div>
 </header>
@@ -55,9 +55,9 @@
             <p class="pname">{{ p.name || p.login }} @if (p.name) { <span class="muted">{{ p.login }}</span> } @if (p.org) { <span class="tag">org</span> }</p>
             @if (p.bio) { <p class="bio">{{ p.bio }}</p> }
             <p class="meta muted">
-              @if (p.company) { <span>🏢 {{ p.company }}</span> }
-              @if (p.location) { <span>📍 {{ p.location }}</span> }
-              @if (p.blog) { <a [href]="p.blog" target="_blank" rel="noopener noreferrer nofollow">🔗 {{ p.blog.replace('https://', '').replace('http://', '') }}</a> }
+              @if (p.company) { <span><app-icon name="company" /> {{ p.company }}</span> }
+              @if (p.location) { <span><app-icon name="place" /> {{ p.location }}</span> }
+              @if (p.blog) { <a [href]="p.blog" target="_blank" rel="noopener noreferrer nofollow"><app-icon name="link" /> {{ p.blog.replace('https://', '').replace('http://', '') }}</a> }
               <span>{{ d.kind === 'repo' ? '★ ' + num(p.followers) : t('followersN', { n: num(p.followers) }) }}</span>
               @if (p.repos) { <span>{{ t('reposCount', { n: num(p.repos) }) }}</span> }
             </p>

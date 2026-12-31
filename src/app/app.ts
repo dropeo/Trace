@@ -8,6 +8,7 @@ import { demoAnalysis } from './demo';
 import { Donut } from './donut';
 import { Analysis, analyse, ApiError, Commit, DAYS, FileChange, loadFiles, parseTarget } from './github';
 import { Heatmap } from './heatmap';
+import { Icon } from './icon';
 import { commitStyle, rhythm, role, skills, skillText, strengths } from './insight';
 import { Ranking } from './ranking';
 import { fmt, Key, lang, num, setLang, t } from './i18n';
@@ -24,7 +25,7 @@ const COOLDOWN = 60_000; // one GitHub lookup per minute keeps a visitor far fro
 
 @Component({
   selector: 'app-root',
-  imports: [BarList, Bg3d, CommitList, Donut, Heatmap, Ranking, Timeline],
+  imports: [BarList, Bg3d, CommitList, Donut, Heatmap, Icon, Ranking, Timeline],
   templateUrl: './app.html',
 })
 export class App {
