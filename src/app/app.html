@@ -31,6 +31,14 @@
 
   <app-ranking (pick)="pickUser($event)" />
 
+  @if (!data()) {
+    <section class="start">
+      <div class="card"><h2>{{ t('startWho') }}</h2><p class="muted">{{ t('startWhoText') }}</p></div>
+      <div class="card"><h2>{{ t('startWhat') }}</h2><p class="muted">{{ t('startWhatText') }}</p></div>
+      <div class="card"><h2>{{ t('startHow') }}</h2><p class="muted">{{ t('startHowText') }}</p></div>
+    </section>
+  }
+
   @if (data(); as d) {
     <section class="toolbar">
       <div class="who">
