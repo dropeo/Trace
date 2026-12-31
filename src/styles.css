@@ -71,7 +71,7 @@ button.cy:hover { background: var(--text); color: var(--bg); box-shadow: none; }
 }
 .search input:focus { outline: 1px solid var(--neon); border-color: var(--neon); box-shadow: 0 0 0 3px color-mix(in srgb, var(--neon) 18%, transparent); }
 .wait { margin: 10px 0 0; font: 13px var(--mono); color: var(--muted); }
-.error { background: var(--err-bg); color: var(--del); padding: 10px 14px; border-radius: 8px; margin: 12px 0 0; font-size: 14px; }
+.error { background: var(--err-bg); color: var(--del); padding: 10px 14px; border-left: 3px solid var(--del); margin: 12px 0 0; font-size: 14px; }
 
 .toolbar { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
 .since { margin: 2px 0 0; font-size: 13px; }
@@ -89,7 +89,7 @@ button.cy:hover { background: var(--text); color: var(--bg); box-shadow: none; }
 .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 10px; }
 .kpi { background: var(--card); border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--line)); border-radius: 0; border-left: 3px solid var(--neon2); padding: 12px 16px; min-width: 0;
   backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); display: flex; flex-direction: column; }
-.kpi b { font: 700 1.35rem var(--mono); font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+.kpi b { font: 700 1.6rem/1.25 var(--mono); font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
 .kpi span { font-size: 12px; color: var(--muted); }
 
 /* dashboard grid: every box keeps its own height, so opening one never stretches its neighbour */
@@ -111,8 +111,8 @@ details.sec[open] > summary { margin-bottom: 12px; }
 details.sec[open] > summary .tg::after { transform: rotate(0deg); }
 summary:hover .tg { background: var(--text); color: var(--bg); box-shadow: none; }
 
-.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; padding: 2px; margin-bottom: 8px; }
-.seg button { background: none; border: 0; color: var(--muted); padding: 4px 10px; border-radius: 6px; font-size: 12px; }
+.seg { display: inline-flex; border: 1px solid var(--line); padding: 2px; margin-bottom: 8px; }
+.seg button { background: none; border: 0; color: var(--muted); padding: 4px 10px; font-size: 12px; }
 .seg button.on { background: var(--h0); color: var(--text); }
 
 /* column chart with light grid lines */
