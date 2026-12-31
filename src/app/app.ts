@@ -1,4 +1,4 @@
-import { afterNextRender, Component, computed, effect, signal } from '@angular/core';
+import { afterNextRender, Component, computed, DestroyRef, effect, inject, signal } from '@angular/core';
 import { bucket, countBy, dayKey, langColor, PALETTE, perDay, rowsBy, top, topPaths } from './analysis';
 import { BarList } from './bar-list';
 import { Bg3d } from './bg3d';
@@ -157,6 +157,14 @@ export class App {
     // several analyses in several tabs: the tab says which one it holds
     effect(() => (document.title = `${this.title() || t('heading')} · Trace`));
     this.countdown();
+    // "/" goes to the search box, as on GitHub
+    const slash = (e: KeyboardEvent) => {
+      if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey || (e.target as HTMLElement).closest?.('input, textarea')) return;
+      e.preventDefault();
+      document.getElementById('q')?.focus();
+    };
+    document.addEventListener('keydown', slash);
+    inject(DestroyRef).onDestroy(() => document.removeEventListener('keydown', slash));
     // a shared link (?u=user or ?u=user/repo) opens straight on that analysis
     afterNextRender(() => {
       const u = new URLSearchParams(location.search).get('u');
