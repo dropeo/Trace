@@ -297,3 +297,5 @@ button.cy:hover { background: var(--text); color: var(--bg); box-shadow: none; }
 .start { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin: 14px 0 28px; }
 .start .card { padding: 20px; }
 .start p { margin: 6px 0 0; font-size: 14px; }
+.hero .try { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; margin: 12px 0 0; font-size: 13px; }
+.try button.link { font: 13px var(--mono); color: var(--text); text-decoration: underline; text-decoration-color: var(--neon2); text-underline-offset: 4px; }

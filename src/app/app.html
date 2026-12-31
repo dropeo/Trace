@@ -25,6 +25,9 @@
       <button type="submit" [disabled]="loading() || wait() > 0">{{ loading() ? t('analysing') : t('analyse') }}</button>
       <button type="button" class="ghost" (click)="demo()">{{ t('example') }}</button>
     </form>
+    @if (!data()) {
+      <p class="try muted">{{ t('tryOne') }} @for (s of samples; track s) { <button type="button" class="link" [disabled]="loading() || wait() > 0" (click)="pickUser(s)">{{ s }}</button> }</p>
+    }
     @if (wait() > 0) { <p class="muted wait" role="timer">{{ t('wait', { n: wait() }) }}</p> }
     @if (error(); as e) { <p class="error" role="alert">{{ t(e.key, { p: e.p ?? '' }) }}</p> }
   </section>

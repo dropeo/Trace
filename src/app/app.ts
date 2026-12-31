@@ -129,6 +129,8 @@ export class App {
   protected readonly weekdays = computed(() =>
     Array.from({ length: 7 }, (_, i) => new Intl.DateTimeFormat(lang() === 'pt' ? 'pt-BR' : 'en', { weekday: 'short' }).format(new Date(2024, 0, 7 + i))),
   );
+  /** Accounts to try with one click. */
+  protected readonly samples = ['torvalds', 'angular/angular', 'spring-projects/spring-boot'];
   protected readonly hours = Array.from({ length: 24 }, (_, h) => h);
 
   protected readonly skillList = computed(() => (this.data() ? skills(this.data()!, this.commits()) : []));
@@ -256,12 +258,12 @@ export class App {
     history.replaceState(null, '', data.demo ? location.pathname : `?u=${encodeURIComponent(data.name).replace('%2F', '/')}`);
   }
 
-  /** From the ranking: fill the box and analyse. */
+  /** From the ranking or the examples: fill the box and analyse. */
   protected pickUser(login: string) {
     const input = document.getElementById('q') as HTMLInputElement | null;
     if (input) input.value = login;
     scrollTo({ top: 0, behavior: 'smooth' });
-    this.analyse(login);
+    this.analyse(login.includes('/') ? 'github.com/' + login : login);
   }
 
   private startCooldown() {
