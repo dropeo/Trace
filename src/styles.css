@@ -299,3 +299,11 @@ button.cy:hover { background: var(--text); color: var(--bg); box-shadow: none; }
 .start p { margin: 6px 0 0; font-size: 14px; }
 .hero .try { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; margin: 12px 0 0; font-size: 13px; }
 .try button.link { font: 13px var(--mono); color: var(--text); text-decoration: underline; text-decoration-color: var(--neon2); text-underline-offset: 4px; }
+
+/* on paper: the data only, black on white, no section cut in half */
+@media print {
+  :root, [data-theme='dark'] { --bg: #fff; --card: #fff; --text: #000; --muted: #444; --line: #ccc; color-scheme: light; }
+  app-bg3d, .top-right, .hero, app-ranking, .toolbar-actions, .tg, .hatch, .info, .seg, .skills, footer { display: none !important; }
+  .card, .kpi { box-shadow: none; backdrop-filter: none; break-inside: avoid; }
+  .dash { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
