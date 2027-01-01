@@ -20,7 +20,7 @@ const LANG_AREA: Record<string, Area[]> = {
 };
 
 // Case matters: Latest.java and contest.kt are not tests
-const TEST_PATH = /(^|\/)([Tt]ests?|__tests__|[Ss]pec|e2e|cypress|playwright)\/|\.(spec|test)\.\w+$|(^|\/)test_[^/]+\.py$|Tests?\.(java|kt|cs)$/;
+const TEST_PATH = /(^|\/)([Tt]ests?|__tests__|[Ss]pec|e2e|cypress|playwright)\/|\.(spec|test)\.\w+$|(^|\/)test_[^/]+\.py$|_test\.(go|py|rb|dart|exs|cc|cpp)$|_spec\.rb$|Tests?\.(java|kt|cs)$/;
 const OPS_PATH = /(^|\/)(\.github\/workflows|\.circleci|k8s|kubernetes|helm|terraform|ansible|deploy|infra)\/|(^|\/)(Dockerfile|docker-compose[^/]*|compose(\.[\w-]+)*\.ya?ml|Makefile|Jenkinsfile|\.gitlab-ci\.yml|vercel\.json|netlify\.toml|nginx\.conf)$|\.tf$/i;
 
 const PATH_AREA: [RegExp, Area][] = [

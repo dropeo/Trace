@@ -71,8 +71,8 @@ describe('insight', () => {
 
   it('knows a test file from a file that only ends in the same letters', () => {
     const tests = (path: string) => commitStyle([c('2026-01-01', 'm', [path])]).tests;
-    for (const p of ['src/Latest.java', 'app/contest.kt', 'src/latest/index.ts']) expect(tests(p), p).toBe(0);
-    for (const p of ['src/PayTest.java', 'src/HTTPTests.cs', 'Tests/Pay.swift', 'src/a.spec.ts', 'test_a.py']) expect(tests(p), p).toBe(100);
+    for (const p of ['src/Latest.java', 'app/contest.kt', 'src/latest/index.ts', 'pkg/latest.go', 'lib/contest.rb']) expect(tests(p), p).toBe(0);
+    for (const p of ['src/PayTest.java', 'src/HTTPTests.cs', 'Tests/Pay.swift', 'src/a.spec.ts', 'test_a.py', 'pkg/pay_test.go', 'lib/pay_spec.rb', 'lib/pay_test.dart']) expect(tests(p), p).toBe(100);
   });
 
   it('does not take the assets folder of a website for a game', () => {
